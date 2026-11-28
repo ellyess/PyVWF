@@ -73,8 +73,10 @@ data = [
     "entsoe-py>=0.6.0",
     "openpyxl>=3.1.0",
     "pyarrow>=12.0.0",
-    # ERA5 acquisition (scripts/fetch/era5.py --region au_nem); user-executed downloads.
-    "cdsapi>=0.7.0",
+    # ERA5 acquisition; user-executed downloads.
+    "cdsapi>=0.7.0",  # scripts/fetch/era5.py (Copernicus CDS)
+    "gcsfs>=2023.1.0",  # scripts/fetch/era5_arco.py (ARCO-ERA5 on GCS)
+    "zarr>=2.14.0",
 ]
 
 # The physics-informed correction (pyvwf.pinn) only. Kept out of the base install
@@ -228,8 +230,8 @@ entsoe-py = "entsoe"
 # Declared but never imported by src/, for a stated reason each:
 # - netCDF4, bottleneck: xarray's backends, loaded by name, never imported;
 # - openpyxl, pyarrow: pandas' Excel and Parquet engines, likewise;
-# - cdsapi: used only by scripts/fetch/era5.py, which deptry does not scan.
-DEP002 = ["netCDF4", "bottleneck", "openpyxl", "pyarrow", "cdsapi"]
+# - cdsapi, gcsfs, zarr: used only by scripts/fetch/, which deptry does not scan.
+DEP002 = ["netCDF4", "bottleneck", "openpyxl", "pyarrow", "cdsapi", "gcsfs", "zarr"]
 
 [tool.vulture]
 # Dead-code scan of src/ at a conservative confidence; CI runs `vulture`.

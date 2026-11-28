@@ -35,7 +35,7 @@ Each extra adds one capability. Install the ones a task needs, and no more:
 
 | Extra | Adds | Needed for |
 |---|---|---|
-| `data` | `entsoe-py`, `openpyxl`, `pyarrow`, `cdsapi` | Downloading observations and ERA5. Nothing in the simulation path imports these. |
+| `data` | `entsoe-py`, `openpyxl`, `pyarrow`, `cdsapi`, `gcsfs`, `zarr` | Downloading observations and ERA5 (CDS and/or ARCO). Nothing in the simulation path imports these. |
 | `dev` | `pytest`, `ruff`, `mypy`, `pandas-stubs`, `pre-commit`, `import-linter`, `deptry`, `vulture` | Running the tests and the other checks. See [CONTRIBUTING.md](https://github.com/ellyess/PyVWF/blob/main/CONTRIBUTING.md). |
 | `docs` | `sphinx`, `furo`, `myst-parser` | Building the documentation site. |
 | `parallel` | `dask[distributed]` | Fanning the offset fit across workers (`PYVWF_OFFSET_WORKERS`). |
