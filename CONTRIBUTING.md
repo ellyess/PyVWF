@@ -96,11 +96,10 @@ On every pull request and push to `main`, `.github/workflows/ci.yml` runs:
 - **lint:** `ruff check` and `ruff format --check`, `mypy` (the package ships
   `py.typed`), `lint-imports` for the layering in `.importlinter`, `deptry`,
   `vulture`, and every pre-commit hook;
-- **tests:** the fast set on Python 3.10 to 3.13 with the `dev` extra only,
-  installed from `pyproject.toml`, with coverage gated. 3.10 to 3.12 install
+- **tests:** the fast set on Python 3.11 to 3.13 with the `dev` extra only,
+  installed from `pyproject.toml`, with coverage gated. 3.11 and 3.12 install
   through `constraints/`, so their result depends on the repository rather
-  than that day's releases (3.10 resolves pandas 2, 3.11 and 3.12 pandas 3);
-  3.13 is unpinned;
+  than that day's releases; 3.13 is unpinned;
 - **extras:** the same fast set on 3.12 with `pinn`, `data` and `parallel`
   installed, failing if any test still skips for a missing import;
 - **examples:** every file in `examples/`, `run_minimal.py` included. The
@@ -144,7 +143,7 @@ Contributions written with one are welcome on the same terms:
 
 ## Coding conventions
 
-- Target Python 3.10+, `ruff`-clean, with type hints where they help.
+- Target Python 3.11+, `ruff`-clean, with type hints where they help.
 - Keep a heavy or optional dependency behind a guarded import, as the optional
   visualisation import in `pyvwf/__init__.py` is.
 - Split a long function on the pinned path only alongside a change that opens

@@ -62,15 +62,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.10", "3.11", "3.12", "3.13"]
-        # 3.10 to 3.12 install through constraints/py3XX.txt (scripts/dev/lock.py),
+        python-version: ["3.11", "3.12", "3.13"]
+        # 3.11 and 3.12 install through constraints/py3XX.txt (scripts/dev/lock.py),
         # so their result depends on the repository, not on that day's PyPI.
-        # 3.10 resolves pandas 2 and 3.11 and 3.12 pandas 3, which keeps the
-        # split that has caught breakages. 3.13 stays unpinned: the cell that
-        # sees a new release before the files are refreshed.
+        # 3.13 stays unpinned: the cell that sees a new release before the
+        # files are refreshed.
         include:
-          - python-version: "3.10"
-            constraints: constraints/py310.txt
           - python-version: "3.11"
             constraints: constraints/py311.txt
           - python-version: "3.12"

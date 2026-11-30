@@ -46,15 +46,11 @@ import re
 import subprocess
 import tarfile
 import tempfile
+import tomllib
 from datetime import date
 from pathlib import Path
 
 import yaml  # a dask dependency, so installed wherever pyvwf is
-
-try:  # tomllib entered the stdlib in 3.11; 3.10 uses the tomli backport.
-    import tomllib
-except ModuleNotFoundError:  # pragma: no cover - Python 3.10 only
-    import tomli as tomllib  # type: ignore[no-redef]
 
 ROOT = Path(__file__).resolve().parents[3]
 HERE = Path(__file__).resolve().parent

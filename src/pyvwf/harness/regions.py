@@ -16,13 +16,9 @@ names against the registries at run time).
 
 from __future__ import annotations
 
+import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
-
-try:  # tomllib entered the stdlib in 3.11; 3.10 uses the tomli backport.
-    import tomllib
-except ModuleNotFoundError:  # pragma: no cover - exercised only on 3.10
-    import tomli as tomllib  # type: ignore[no-redef]
 
 #: Time slices the pipeline understands (columns produced by
 #: pyvwf.time_utils.add_time_resolution_columns, plus per-month).

@@ -15,7 +15,7 @@ git clone https://github.com/ellyess/PyVWF.git && cd PyVWF
 pip install -e .
 ```
 
-Python 3.10 or newer. Add an extra only when the task needs it:
+Python 3.11 or newer. Add an extra only when the task needs it:
 `docs/guides/installation.md` says what each is for. `conda env create -f
 environment.yaml` is the alternative.
 

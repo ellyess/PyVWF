@@ -2,14 +2,12 @@
 
 The test matrix installs `.[dev]` from `pyproject.toml` with one of these files
 as a pip constraint, so a CI result depends on the repository rather than on
-whatever PyPI released that morning. The files are resolved per Python version
-because the stack splits across a major version: Python 3.10 resolves pandas 2
-and 3.11 and 3.12 resolve pandas 3, and both halves have caught real
-breakages. The jobs that install other extras get files of their own
-(``JOBS``): the extras job and the docs build. The Python 3.13 cell and the
-clean-wheel package job stay unpinned on purpose, so a new release still
-reaches CI before the files are refreshed, and the wheel is installed as a
-user would install it.
+whatever PyPI released that morning. One file per pinned Python keeps that
+resolution honest if the stack diverges across minor releases. The jobs that
+install other extras get files of their own (``JOBS``): the extras job and
+the docs build. The Python 3.13 cell and the clean-wheel package job stay
+unpinned on purpose, so a new release still reaches CI before the files are
+refreshed, and the wheel is installed as a user would install it.
 
     python scripts/dev/lock.py            # rewrite every file
     python scripts/dev/lock.py --check    # exit 1 if a file would change
@@ -29,7 +27,7 @@ OUT = ROOT / "constraints"
 
 #: The Python versions CI runs pinned. tests/test_tooling.py checks that
 #: the workflow's pinned cells and these files agree.
-PINNED = ("3.10", "3.11", "3.12")
+PINNED = ("3.11", "3.12")
 
 #: Other pinned jobs: file stem -> (Python version, extras). Checked against
 #: the workflow by tests/test_tooling.py.

@@ -26,6 +26,9 @@ their observations are rebuilt.
 
 ### Breaking
 
+- **Python 3.10 is no longer supported.** The declared floor is 3.11; CI tests
+  3.11 to 3.13. PyVWF no longer depends on the `tomli` backport; region
+  configs and tests use stdlib `tomllib`.
 - **`prep_era5`, `train_set` and `val_set` take `era5_dir` as a required
   keyword**, and `bbox=None` reads the files' whole extent.
   `PyVWFPaths.ERA5_DATA`, `BoundingBoxes`, `get_country_shapes` and
