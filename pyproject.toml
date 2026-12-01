@@ -152,10 +152,12 @@ markers = [
     "realdata: reads git-ignored data under input/ or output/, and skips where it is absent",
 ]
 # `python -m pytest` puts the working directory on sys.path but a bare `pytest`
-# does not, and CI invokes the bare form. tests/test_country_zonal.py imports a
-# helper from tests/test_pipeline.py, so the repo root has to be importable
-# either way.
-pythonpath = ["."]
+# does not, and CI invokes the bare form. tests/test_country_zonal.py imports
+# `tests.support`, so the repo root has to be importable either way.
+# scripts/fetch/era5_arco.py imports from its sibling era5.py, which
+# resolves when the script is run because Python puts its directory on sys.path;
+# tests load it by file, so that directory is added here.
+pythonpath = [".", "scripts/fetch"]
 # Both filters silence UPSTREAM noise, not PyVWF code, so real warnings from
 # this package stay visible. Drop each when the upstream fix ships.
 filterwarnings = [

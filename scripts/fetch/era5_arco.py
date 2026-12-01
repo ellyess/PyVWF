@@ -65,13 +65,16 @@ import tempfile
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from dataclasses import dataclass
-from itertools import groupby
 from pathlib import Path
 
 import numpy as np
 
-from pyvwf.harness.regions import load_region_by_code
+from era5 import (
+    check_bbox,  # noqa: F401  # re-exported for callers and tests
+    output_dir,
+    plan_chunks,
+    resolve_spec,
+)
 
 ARCO_ZARR_URI = "gs://gcp-public-data-arco-era5/ar/full_37-1h-0p25deg-chunk-1.zarr-v3"
 # Global NetCDF attrs on each monthly file (header only; not per value).
@@ -145,71 +148,6 @@ def _suppress_os_stderr():
         os.dup2(saved, 2)
         os.close(saved)
         os.close(devnull)
-
-
-@dataclass(frozen=True)
-class DownloadSpec:
-    """What a download needs: a name, a box and a directory to write into."""
-
-    code: str
-    bbox: tuple[float, float, float, float]
-    file_tag: str
-
-
-def check_bbox(bbox):
-    """Validate a [W, E, S, N] box, as ``RegionSpec`` does for a config."""
-    w, e, s, n = (float(v) for v in bbox)
-    if w >= e or s >= n:
-        sys.exit(f"bbox must be [W, E, S, N] with W < E and S < N, got {list(bbox)}")
-    if not (w >= -180 and e <= 360 and s >= -90 and n <= 90):
-        sys.exit(f"bbox is outside the globe: {list(bbox)}")
-    return (w, e, s, n)
-
-
-def resolve_spec(args):
-    """The box, tag and years to fetch, from a region config or from the flags."""
-    if args.region is None:
-        missing = [
-            n
-            for n, v in (("--code", args.code), ("--bbox", args.bbox), ("--years", args.years))
-            if not v
-        ]
-        if missing:
-            sys.exit(f"without --region these are required: {', '.join(missing)}")
-        code = args.code
-        return DownloadSpec(code, check_bbox(args.bbox), args.file_tag or code.upper()), sorted(
-            args.years
-        )
-
-    try:
-        spec = load_region_by_code(args.region)
-    except (FileNotFoundError, ValueError) as exc:
-        sys.exit(str(exc))
-    years = (
-        sorted(args.years)
-        if args.years
-        else list(range(spec.train_years[0], spec.test_years[-1] + 1))
-    )
-    return DownloadSpec(
-        args.code or spec.code,
-        check_bbox(args.bbox) if args.bbox else tuple(spec.bbox),
-        args.file_tag or spec.file_tag,
-    ), years
-
-
-def output_dir(spec) -> Path:
-    root = Path(os.environ.get("PYVWF_INPUT", "input"))
-    return root / "era5" / spec.file_tag
-
-
-def plan_chunks(todo, chunk_months: int):
-    """Group missing (year, month, path) into per-year chunks of <= N months."""
-    chunks = []
-    for year, grp in groupby(todo, key=lambda t: t[0]):
-        items = list(grp)
-        for i in range(0, len(items), chunk_months):
-            chunks.append((year, items[i : i + chunk_months]))
-    return chunks
 
 
 def lon_to_0360(lon):
