@@ -339,7 +339,10 @@ def test_monthly_netcdf4_create_stays_quiet_on_worker_threads(tmp_path):
         lambda: (threading.Thread(target=create_bare).start(), bare_done.wait(10))
     )
     assert bare.is_file()
-    assert "HDF5-DIAG" in bare_err, "probe should fire without the suppress"
+    # Once Unidata/netcdf-c#3193 is fixed the bare create stays quiet and the
+    # suppress has nothing left to prove.
+    if not bare_err.strip():
+        pytest.skip("netcdf-c no longer prints on worker creates")
 
     # fetch_chunk must run on a worker thread too: on the main thread netCDF
     # has already silenced HDF5, so the suppress would not be under test.
