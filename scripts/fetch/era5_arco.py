@@ -270,15 +270,13 @@ def stage_days(ds, bbox, year, months, tmp_dir, progress=None):
 def stage_months(day_paths, chunk, tmp_dir):
     """Concat staged day files and write one monthly NetCDF4 per chunk entry.
 
-    Open/load and every zlib ``to_netcdf`` hold ``NETCDF_LOCK`` (HDF5). Returns
-    ``(final_path, staged_path)`` pairs for ``publish_months``.
+    Returns ``(final_path, staged_path)`` pairs for ``publish_months``.
     """
     import xarray as xr
 
     months_dir = Path(tmp_dir) / "months"
     months_dir.mkdir(parents=True, exist_ok=True)
-    # Day files are already in time order from stage_days. Open them under the
-    # lock so classic/NetCDF4 backends never run concurrent with a zlib write.
+    # Day files are already in time order from stage_days.
     pieces = []
     for p in day_paths:
         with xr.open_dataset(p, engine=DAY_NETCDF_ENGINE) as day:
