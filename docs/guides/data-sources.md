@@ -166,7 +166,8 @@ queueing times, and has introduced [restrictions](https://forum.ecmwf.int/t/data
 on parallel downloads. ARCO is backed by Google Cloud Storage and therefore
 has far higher throughput capacity. If you're downloading a large region, and
 are on a fast connection, or using a Google Cloud VM, you may find ARCO more
-performant.
+performant. Also note that fetched ARCO files are roughly 5% larger than equivalent
+CDS files (Eg: 1 month for all of Canada is 175MB from ARCO, 166MB from CDS).
 
 On 2026-11-28, Canada January 2020 from live ARCO
 (`input/era5/CA/era5_ca_2020_01.arco.nc`) was compared pointwise to a CDS
