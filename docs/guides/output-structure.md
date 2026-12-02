@@ -219,13 +219,17 @@ keeps only the first file's global attributes. For the same reason it drops
 the first file's `pyvwf_era5_source` and `pyvwf_era5_store` from the dataset
 it returns, so neither names one ERA5 source for a mixed directory.
 
+A `pyvwf.pinn` cache records the same block in its `era5_record.json`, over
+the files and years its own reduction read.
+
 **Known gaps.**
 
 - `scripts/era5/combine.py` writes its daily files with no global attributes,
   so an ARCO month folded into a `_daily` directory is recorded as CDS.
 - The ARCO store address (`pyvwf_era5_store`) is not recorded.
-- The `pyvwf.pinn` run record carries `era5_extent` and `era5_roughness` but
-  not yet `era5_sources`.
+- A `pyvwf.pinn` cache built before 2026-12-02 has no `era5_sources` in its
+  `era5_record.json`, since the record is written when the cache is built.
+  Rebuild the cache to get it.
 
 ## Off-curve values (`off_curve`)
 

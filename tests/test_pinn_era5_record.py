@@ -6,7 +6,8 @@ implementation of two decisions the harness records in every manifest: which
 temporal treatment of the roughness a run applies, and where the fleet lies
 against the loaded extent. These tests pin that the second implementation
 follows the region's setting the way ``prep_era5`` does, agrees with it
-numerically, and records both decisions in the harness's own format.
+numerically, and records both decisions in the harness's own format, beside
+the ERA5 sources it read.
 
 Nothing here imports torch, so this file runs in CI, unlike
 ``test_pinn_physics.py``.
@@ -131,3 +132,49 @@ def test_the_loaded_extent_and_a_unit_beyond_it_are_recorded(tmp_path):
     assert extent["allow_extrapolation"] is True
     assert "never extrapolated" in extent["meaning"]
     assert record["era5_roughness"] == {"requested": "derived", "applied": "derived"}
+
+
+def _with_expver(ds, era5t_hours=0):
+    """The ``expver`` a CDS or ARCO fetch writes, its last hours ERA5T."""
+    flags = np.full(ds.sizes["time"], "0001", dtype=object)
+    flags[len(flags) - era5t_hours :] = "0005"
+    return ds.assign_coords(expver=("time", flags))
+
+
+def test_the_record_names_each_era5_source_read_as_prep_era5_does(tmp_path):
+    """January from the CDS, February from ARCO with its last day ERA5T, and
+    a CDS file across the year's end.
+
+    The record carries the harness manifest's ``era5_sources``, and agrees
+    with ``prep_era5`` over the same files and years.
+    """
+    era5 = _hourly_file(tmp_path / "e", with_z0=False)
+    *_, cds_only = _reduce(era5, "derived")
+    assert cds_only["sources"] == {
+        "months": {"cds": ["2015-01"]},
+        "era5t_hours": 0,
+        "files_without_expver": 1,
+    }
+
+    with xr.open_dataset(era5 / "era5_2015_01.nc") as jan:
+        jan = jan.load()
+    _with_expver(jan).to_netcdf(era5 / "era5_2015_01.nc")
+    feb = _with_expver(jan.assign_coords(time=jan.time + pd.Timedelta(days=31)), era5t_hours=24)
+    feb.attrs["pyvwf_era5_source"] = "arco"
+    feb.to_netcdf(era5 / "era5_2015_02.nc")
+    # Read for its 2015 day; its 2016 day is outside the years asked for.
+    new_year = jan.assign_coords(time=jan.time + (pd.Timestamp("2015-12-31") - jan.time[0].values))
+    _with_expver(new_year).to_netcdf(era5 / "era5_2015_12.nc")
+
+    *_, reduction = _reduce(era5, "derived")
+    assert reduction["sources"] == {
+        "months": {"arco": ["2015-02"], "cds": ["2015-01", "2015-12"]},
+        "era5t_hours": 24,
+        "files_without_expver": 0,
+    }
+    ds = prep_era5("ZZ", False, True, era5_dir=era5, roughness="derived", years=(2015, 2015))
+    assert ds.attrs["pyvwf_era5_sources"] == reduction["sources"]
+
+    fleet = pd.DataFrame({"ID": ["in"], "lon": [8.25], "lat": [55.25], "capacity": [3000.0]})
+    spec = SimpleNamespace(bbox=(8.0, 8.5, 55.0, 55.5), allow_extrapolation=False)
+    assert era5_record_for(reduction, fleet, spec)["era5_sources"] == reduction["sources"]

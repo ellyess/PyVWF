@@ -66,7 +66,8 @@ their observations are rebuilt.
 - **The manifest records which ERA5 source each run read** (`era5_sources`):
   the months from the CDS and from ARCO, read from each file's header, and
   how many hours were ERA5T. A file without the `pyvwf_era5_source`
-  attribute counts as CDS. The `pyvwf.pinn` record does not carry it yet.
+  attribute counts as CDS. A `pyvwf.pinn` cache records it too, in its
+  `era5_record.json`, once rebuilt.
 - **An evaluation of the review agents**, pre-registered
   (`docs/findings/agent-critics-prereg.md`), with a no-agent baseline arm and
   a docs suite for `docs-critic`, each pre-registered too. Its first run did

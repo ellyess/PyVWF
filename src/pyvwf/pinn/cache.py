@@ -429,11 +429,11 @@ def era5_record_for(
 ) -> dict[str, Any]:
     """The run record's ERA5 entries, in the harness manifest's own format.
 
-    ``era5_roughness`` and ``era5_extent`` carry the same keys as a harness
-    manifest, so a physics-informed run and a scorecard row can be compared
-    field by field. One difference is stated in the record itself: the
-    harness extrapolates winds to units outside the loaded extent when a
-    region opts in, and this path never does. Those units get no wind, and
+    ``era5_roughness``, ``era5_extent`` and ``era5_sources`` carry the same
+    keys as a harness manifest, so a physics-informed run and a scorecard row
+    can be compared field by field. One difference is stated in the record
+    itself: the harness extrapolates winds to units outside the loaded extent
+    when a region opts in, and this path never does. Those units get no wind, and
     :func:`pyvwf.pinn.train.RegionTensors.from_cache` drops them.
     """
     lon_min, lon_max, lat_min, lat_max = reduction["loaded_extent"]
@@ -443,6 +443,7 @@ def era5_record_for(
         "era5_dir": reduction["era5_dir"],
         "n_files_read": reduction["n_files_read"],
         "era5_roughness": reduction["roughness"],
+        "era5_sources": reduction["sources"],
         "era5_extent": {
             **coverage,
             "requested_bbox": list(spec.bbox),
