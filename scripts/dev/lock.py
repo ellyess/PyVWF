@@ -29,6 +29,11 @@ OUT = ROOT / "constraints"
 #: the workflow's pinned cells and these files agree.
 PINNED = ("3.11", "3.12")
 
+#: Requirements one pinned Python's test cell is held to, over what the free
+#: resolve would pick. 3.11 keeps pandas 2 under test, since every other cell
+#: resolves pandas 3 and pyproject.toml still allows pandas 2.
+HELD = {"3.11": ("pandas==2.3.3",)}
+
 #: Other pinned jobs: file stem -> (Python version, extras). Checked against
 #: the workflow by tests/test_tooling.py.
 JOBS = {
@@ -57,16 +62,25 @@ def job_path(stem: str) -> Path:
     return OUT / f"{stem}.txt"
 
 
-def _compile(version: str, extras: tuple[str, ...], constraint: Path | None = None) -> str:
+def _compile(
+    version: str,
+    extras: tuple[str, ...],
+    constraint: Path | None = None,
+    held: tuple[str, ...] = (),
+) -> str:
     """``uv pip compile`` of pyproject.toml with these extras, for Linux x86-64.
 
     With ``constraint``, every package the test matrix's file already pins keeps
     that version, so a job file adds packages rather than moving shared ones.
+    ``held`` requirements constrain the resolve too.
     """
     extra_args = [arg for extra in extras for arg in ("--extra", extra)]
     if constraint is not None:
         # Relative to ROOT, where uv runs: uv splits a path on its spaces.
         extra_args += ["--constraint", str(constraint.relative_to(ROOT))]
+    if held:
+        # From stdin, so the output's annotations name no temporary file.
+        extra_args += ["--constraint", "-"]
     return subprocess.run(
         [
             "uv",
@@ -82,6 +96,7 @@ def _compile(version: str, extras: tuple[str, ...], constraint: Path | None = No
             "--quiet",
         ],
         cwd=ROOT,
+        input="\n".join(held),
         capture_output=True,
         text=True,
         check=True,
@@ -90,7 +105,8 @@ def _compile(version: str, extras: tuple[str, ...], constraint: Path | None = No
 
 def resolve(version: str) -> str:
     """The test-matrix constraints text for one Python version, header included."""
-    return HEADER.format(version=version, name=path_for(version).name) + _compile(version, ("dev",))
+    header = HEADER.format(version=version, name=path_for(version).name)
+    return header + _compile(version, ("dev",), held=HELD.get(version, ()))
 
 
 def resolve_job(stem: str) -> str:
