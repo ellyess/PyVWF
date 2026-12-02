@@ -114,8 +114,8 @@ time convention), `correction`, `seasons`, the `curve_library` identity (whether
 the open or a licensed library was used), the `curve_resolution` summary, and,
 for evaluate runs, `evaluation_year` and `trained_from`. Evaluate and transfer
 runs also carry the `common_row_scoring` summary and the `off_curve` record per
-variant. Every harness run carries the `era5_extent` block (below) and an
-`era5_roughness` block:
+variant. Every harness run carries the `era5_extent` and `era5_sources` blocks
+(below) and an `era5_roughness` block:
 
 - **`requested` and `applied`:** the roughness treatment the run asked for and
   the one it got. They differ when a region asks for a stored field and its
@@ -197,6 +197,35 @@ whose values are unusable. The off-curve counts below record that.
 
 A scorecard row with a non-zero `extrapolated_capacity_share` carries the §
 marker and the share (`docs/README.md`).
+
+## ERA5 sources (`era5_sources`)
+
+One ERA5 directory can hold months from two ERA5 sources: the CDS, and the
+ARCO-ERA5 store. The ARCO fetch proposed in ellyess/PyVWF#206, not yet merged,
+marks each file it writes with the global attribute
+`pyvwf_era5_source = "arco"`. A file without it counts as CDS. The manifest's
+`era5_sources` block covers the years the run read (`loaded_years`):
+
+- **`months`:** each ERA5 source's months, as `YYYY-MM`.
+- **`era5t_hours`:** the hours whose `expver` is `0005`, ERA5T, the
+  preliminary release that final ERA5 (`0001`) later replaces. A file's flags
+  are as of its fetch.
+- **`files_without_expver`:** the files read with no `expver` variable, such
+  as the pre-combined daily files. None of their time steps is counted in
+  `era5t_hours`.
+
+`prep_era5` reads each file's header for this, because `xr.open_mfdataset`
+keeps only the first file's global attributes. For the same reason it drops
+the first file's `pyvwf_era5_source` and `pyvwf_era5_store` from the dataset
+it returns, so neither names one ERA5 source for a mixed directory.
+
+**Known gaps.**
+
+- `scripts/era5/combine.py` writes its daily files with no global attributes,
+  so an ARCO month folded into a `_daily` directory is recorded as CDS.
+- The ARCO store address (`pyvwf_era5_store`) is not recorded.
+- The `pyvwf.pinn` run record carries `era5_extent` and `era5_roughness` but
+  not yet `era5_sources`.
 
 ## Off-curve values (`off_curve`)
 

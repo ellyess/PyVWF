@@ -263,6 +263,9 @@ def test_a_window_matches_the_whole_record_cut_with_no_margin(tmp_path):
 
     assert windowed.attrs.pop("pyvwf_era5_window") == "2019-2019"
     assert "pyvwf_era5_window" not in whole.attrs
+    # What each read is recorded, and differs by design.
+    assert windowed.attrs.pop("pyvwf_era5_sources")["months"] == {"cds": ["2019-11", "2019-12"]}
+    assert len(whole.attrs.pop("pyvwf_era5_sources")["months"]["cds"]) == 5
     xr.testing.assert_identical(windowed, whole)
     for name in windowed.variables:
         assert windowed[name].dtype == whole[name].dtype
@@ -289,3 +292,69 @@ def test_the_fill_rule_is_recorded_for_the_derived_roughness_only(tmp_path):
     assert stored.attrs["pyvwf_roughness_treatment"] == "stored"
     assert "pyvwf_roughness_fill" not in stored.attrs
     assert "pyvwf_roughness_fill" not in no_roughness.attrs
+
+
+def _with_header(path, source=None, era5t_hours=0):
+    """Rewrite one monthly file with the header a CDS or ARCO fetch writes.
+
+    Both carry ``expver`` per hour, the last ``era5t_hours`` of them ERA5T;
+    an ARCO file also names its source in a global attribute.
+    """
+    with xr.open_dataset(path) as ds:
+        ds = ds.load()
+    flags = np.full(ds.sizes["time"], "0001", dtype=object)
+    flags[len(flags) - era5t_hours :] = "0005"
+    ds = ds.assign_coords(expver=("time", flags))
+    if source is not None:
+        ds.attrs["pyvwf_era5_source"] = source
+        ds.attrs["pyvwf_era5_store"] = "gs://example/store.zarr"
+    ds.to_netcdf(path)
+
+
+def _mixed_archive(era5_dir):
+    """November 2019 from ARCO, the four months after from the CDS.
+
+    The ARCO month sorts first, so it is the one ``open_mfdataset`` takes its
+    global attributes from. The last day of March 2020 is ERA5T.
+    """
+    _hourly_archive(era5_dir)
+    _with_header(era5_dir / "era5_zz_2019_11.nc", source="arco")
+    for name in ("2019_12", "2020_01", "2020_02"):
+        _with_header(era5_dir / f"era5_zz_{name}.nc")
+    _with_header(era5_dir / "era5_zz_2020_03.nc", era5t_hours=24)
+
+
+def test_a_mixed_directory_records_the_months_of_each_source(tmp_path):
+    _mixed_archive(tmp_path / "era5")
+    ds = _prep(tmp_path / "era5")
+
+    assert ds.attrs["pyvwf_era5_sources"] == {
+        "months": {"arco": ["2019-11"], "cds": ["2019-12", "2020-01", "2020-02", "2020-03"]},
+        "era5t_hours": 24,
+        "files_without_expver": 0,
+    }
+    # The first file's own attributes would call the whole run ARCO.
+    assert "pyvwf_era5_source" not in ds.attrs
+    assert "pyvwf_era5_store" not in ds.attrs
+
+
+def test_a_window_records_only_the_months_and_hours_it_reads(tmp_path):
+    _mixed_archive(tmp_path / "era5")
+    ds = _prep(tmp_path / "era5", years=(2019, 2019))
+
+    assert ds.attrs["pyvwf_era5_sources"] == {
+        "months": {"arco": ["2019-11"], "cds": ["2019-12"]},
+        "era5t_hours": 0,
+        "files_without_expver": 0,
+    }
+
+
+def test_a_cds_directory_records_the_cds_alone(tmp_path):
+    _hourly_archive(tmp_path / "era5")
+    ds = _prep(tmp_path / "era5")
+
+    assert ds.attrs["pyvwf_era5_sources"] == {
+        "months": {"cds": ["2019-11", "2019-12", "2020-01", "2020-02", "2020-03"]},
+        "era5t_hours": 0,
+        "files_without_expver": 5,
+    }
