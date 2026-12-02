@@ -76,7 +76,7 @@ data = [
     # ERA5 acquisition; user-executed downloads.
     "cdsapi>=0.7.0",  # scripts/fetch/era5.py (Copernicus CDS)
     "gcsfs>=2023.1.0",  # scripts/fetch/era5_arco.py (ARCO-ERA5 on GCS)
-    "zarr>=2.14.0",
+    "zarr>=3.1.6",
 ]
 
 # The physics-informed correction (pyvwf.pinn) only. Kept out of the base install

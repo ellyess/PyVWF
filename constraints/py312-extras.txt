@@ -69,7 +69,7 @@ coverage==7.18.0
     # via
     #   -c constraints/py312.txt
     #   pytest-cov
-cryptography==50.0.2
+cryptography==51.0.0
     # via google-auth
 cuda-bindings==13.5.0
     # via torch
@@ -132,7 +132,7 @@ fsspec==2026.9.0
     #   torch
 gcsfs==2026.10.1
     # via pyvwf (pyproject.toml)
-geopandas==1.2.0
+geopandas==1.2.1
     # via
     #   -c constraints/py312.txt
     #   pyvwf (pyproject.toml)
@@ -141,7 +141,7 @@ google-api-core==2.44.0
     #   google-cloud-core
     #   google-cloud-storage
     #   google-cloud-storage-control
-google-auth==2.63.1
+google-auth==2.63.2
     # via
     #   gcsfs
     #   google-api-core
@@ -519,7 +519,7 @@ shapely==2.2.0
     #   geopandas
 sortedcontainers==2.4.0
     # via distributed
-soupsieve==4.1.3
+soupsieve==4.1.4
     # via beautifulsoup4
 sympy==1.14.0
     # via torch
