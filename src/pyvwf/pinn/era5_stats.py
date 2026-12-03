@@ -28,6 +28,7 @@ from pyvwf.era5 import (
     SHEAR_FLOOR,
     WIND_SPEED_FLOOR,
     Z0_BOUNDS,
+    era5_sources,
     unify_time_coordinate,
     _normalise_longitudes,
     _slice_bbox,
@@ -156,7 +157,8 @@ def daily_stats_at_points(
         mean roughness as the incumbent pipeline would see it, and the daily
         mean power-law shear exponent between 10 m and 100 m. ``record`` holds
         the directory read, the number of files, the roughness treatment
-        requested and applied, and the loaded extent: the lon/lat range of the
+        requested and applied, :func:`pyvwf.era5.era5_sources` over the files
+        and years read, and the loaded extent: the lon/lat range of the
         grid after the bbox slice, over every file read. A point outside it
         gets no wind here at all, because the interpolation never
         extrapolates.
@@ -174,6 +176,7 @@ def daily_stats_at_points(
     plat = xr.DataArray(np.asarray(lat, dtype=float), dims="point")
 
     chunks: list[tuple[pd.DatetimeIndex, np.ndarray, np.ndarray, np.ndarray, np.ndarray]] = []
+    read: list[Path] = []
     applied: set[str] = set()
     lon_seen: list[float] = []
     lat_seen: list[float] = []
@@ -205,6 +208,7 @@ def daily_stats_at_points(
             lat=np.round(daily.lat.astype(float), 5),
         )
         applied.add(treatment)
+        read.append(path)
         lon_seen += [float(daily.lon.min()), float(daily.lon.max())]
         lat_seen += [float(daily.lat.min()), float(daily.lat.max())]
         at = daily.interp(lon=plon, lat=plat)
@@ -240,6 +244,7 @@ def daily_stats_at_points(
             "requested": roughness,
             "applied": applied.pop() if len(applied) == 1 else "mixed",
         },
+        "sources": era5_sources(read, wanted),
         "loaded_extent": [min(lon_seen), max(lon_seen), min(lat_seen), max(lat_seen)],
     }
     return dates[keep], out_w, out_sd, out_z0, out_shear, record

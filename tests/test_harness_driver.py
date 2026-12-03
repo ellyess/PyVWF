@@ -8,8 +8,8 @@ import pytest
 
 from pyvwf.data import train_set
 from pyvwf.harness import get_correction
-from pyvwf.harness.driver import run_evaluate, run_train
-from pyvwf.sources import InMemoryCountrySource
+from pyvwf.harness.driver import run_evaluate, run_train, run_transfer
+from pyvwf.sources import InMemoryCountrySource, get_source
 from support import make_spec
 
 
@@ -271,3 +271,50 @@ def test_training_reads_only_its_training_years_and_matches_reading_every_year(
         for d in (windowed, whole)
     }
     assert loaded == {windowed: "2015-2015", whole: "whole record"}
+
+
+def test_the_manifest_records_each_era5_source_the_run_read(synthetic_dk):
+    """December 2016 is an ARCO month beside a CDS record.
+
+    Training reads 2015 alone, so its manifest names the CDS only; the
+    evaluation and the transfer read 2016, so theirs name both.
+    """
+    import xarray as xr
+
+    path = synthetic_dk["era5"] / "era5_synthetic.nc"
+    with xr.open_dataset(path) as ds:
+        ds = ds.load()
+    path.unlink()
+    ds = ds.assign_coords(expver=("time", np.full(ds.sizes["time"], "0001", dtype=object)))
+    december = ds.time.dt.strftime("%Y-%m") == "2016-12"
+    ds.sel(time=~december).to_netcdf(synthetic_dk["era5"] / "era5_DK_cds.nc")
+    arco = ds.sel(time=december)
+    arco.attrs["pyvwf_era5_source"] = "arco"
+    arco.to_netcdf(synthetic_dk["era5"] / "era5_DK_arco.nc")
+
+    spec = make_spec()
+    out = synthetic_dk["root"] / "sources"
+    train_dir = run_train(spec, out, mode="onshore", run_name="t")
+    eval_dir = run_evaluate(spec, train_dir, out, mode="onshore", run_name="e")
+    # A transfer needs a source region: the same fleet trained under another code.
+    source_spec = make_spec(code="AU-NEM")
+    source_dir = run_train(
+        source_spec, out, mode="onshore", run_name="s", source=get_source("european-turbine", "DK")
+    )
+    transfer_dir = run_transfer(source_spec, source_dir, spec, out, mode="onshore", run_name="x")
+
+    sources = {
+        d: json.loads((d / "run_manifest.json").read_text())["era5_sources"]
+        for d in (train_dir, eval_dir, transfer_dir)
+    }
+    assert sources[train_dir] == {
+        "months": {"cds": [f"2015-{m:02d}" for m in range(1, 13)]},
+        "era5t_hours": 0,
+        "files_without_expver": 0,
+    }
+    assert sources[eval_dir] == {
+        "months": {"arco": ["2016-12"], "cds": [f"2016-{m:02d}" for m in range(1, 12)]},
+        "era5t_hours": 0,
+        "files_without_expver": 0,
+    }
+    assert sources[transfer_dir] == sources[eval_dir]

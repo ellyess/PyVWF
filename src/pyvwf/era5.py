@@ -146,6 +146,63 @@ def log_roughness_from_shear(wind10: xr.DataArray, wind100: xr.DataArray) -> xr.
     return z0_log.clip(min=np.log(Z0_BOUNDS[0]), max=np.log(Z0_BOUNDS[1]))
 
 
+#: The global attribute naming one file's ERA5 source. The ARCO fetch
+#: (scripts/fetch/era5_arco.py) writes ``"arco"``; a file without it counts as CDS.
+SOURCE_ATTR = "pyvwf_era5_source"
+#: The ``expver`` of an ERA5T hour: the preliminary release, later replaced by
+#: final ERA5 (``0001``).
+ERA5T_EXPVER = "0005"
+
+
+def era5_sources(files, years=None) -> dict:
+    """Which ERA5 source each month read came from, and how many hours were ERA5T.
+
+    Each file's header is read on its own, because ``xr.open_mfdataset`` keeps
+    only the first file's global attributes and so cannot show a directory
+    that mixes CDS and ARCO months. Only the time and ``expver`` variables
+    are read, not the winds.
+
+    Args:
+        files: The ERA5 NetCDF files a run opens.
+        years: The years the run reads, or None for every year in the files.
+            Months and hours outside them are not counted, and a file with
+            none inside them is skipped.
+
+    Returns:
+        dict: ``months`` maps each ERA5 source to its sorted ``YYYY-MM``
+        months. ``era5t_hours`` counts the hours whose ``expver`` is ERA5T's.
+        ``files_without_expver`` counts the files read with no ``expver``,
+        none of whose time steps is counted in ``era5t_hours``; the
+        pre-combined daily files carry none.
+    """
+    months: dict[str, set[str]] = {}
+    era5t_hours = 0
+    files_without_expver = 0
+    for path in files:
+        with xr.open_dataset(path) as header:
+            header = unify_time_coordinate(header)
+            times = header["time"].values
+            read = np.ones(times.shape, dtype=bool)
+            if years is not None:
+                read = np.isin(times.astype("datetime64[Y]").astype(int) + 1970, list(years))
+            if not read.any():
+                continue
+            source = str(header.attrs.get(SOURCE_ATTR, "cds"))
+            months.setdefault(source, set()).update(
+                times[read].astype("datetime64[M]").astype(str).tolist()
+            )
+            if "expver" not in header.variables:
+                files_without_expver += 1
+                continue
+            era5t = header["expver"].astype(str).values == ERA5T_EXPVER
+            era5t_hours += int((np.broadcast_to(era5t, times.shape) & read).sum())
+    return {
+        "months": {source: sorted(seen) for source, seen in sorted(months.items())},
+        "era5t_hours": era5t_hours,
+        "files_without_expver": files_without_expver,
+    }
+
+
 def _apply_roughness(ds, country, calc_z0, roughness):
     """:func:`prep_era5`'s roughness step, split out of it as CONTRIBUTING.md asks.
 
@@ -306,13 +363,22 @@ def prep_era5(
             ``pyvwf_era5_window``. Default None reads the whole record.
 
     Returns:
-        xarray.Dataset: Preprocessed ERA5 dataset.
+        xarray.Dataset: Preprocessed ERA5 dataset. Its ``pyvwf_era5_sources``
+        attribute is :func:`era5_sources` over the files and years read.
     """
     print(f"prepping ERA5 data for {country}, train={train}, calc_z0={calc_z0}")
 
     data_dir = Path(era5_dir)
     path = str(data_dir / "*.nc")
     ds = xr.open_mfdataset(path, combine="by_coords", parallel=False)
+    sources = era5_sources(
+        sorted(data_dir.glob("*.nc")),
+        None if years is None else range(years[0], years[1] + 1),
+    )
+    # These are the first file's alone, so they would name one ERA5 source for a
+    # mixed directory; pyvwf_era5_sources replaces them.
+    for name in (SOURCE_ATTR, "pyvwf_era5_store"):
+        ds.attrs.pop(name, None)
     ds = unify_time_coordinate(ds)
 
     # Standardize coordinate names EARLY (so bbox slicing works)
@@ -377,5 +443,6 @@ def prep_era5(
         ds.attrs["pyvwf_roughness_fill"] = "within each calendar year"
     if years is not None:
         ds.attrs["pyvwf_era5_window"] = f"{years[0]}-{years[1]}"
+    ds.attrs["pyvwf_era5_sources"] = sources
     print("ERA5 for " + country + " ready")
     return ds
