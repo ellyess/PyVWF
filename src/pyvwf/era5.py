@@ -146,8 +146,8 @@ def log_roughness_from_shear(wind10: xr.DataArray, wind100: xr.DataArray) -> xr.
     return z0_log.clip(min=np.log(Z0_BOUNDS[0]), max=np.log(Z0_BOUNDS[1]))
 
 
-#: The global attribute naming one file's ERA5 source. The ARCO fetch proposed
-#: in ellyess/PyVWF#206 writes ``"arco"``; a file without it counts as CDS.
+#: The global attribute naming one file's ERA5 source. The ARCO fetch
+#: (scripts/fetch/era5_arco.py) writes ``"arco"``; a file without it counts as CDS.
 SOURCE_ATTR = "pyvwf_era5_source"
 #: The ``expver`` of an ERA5T hour: the preliminary release, later replaced by
 #: final ERA5 (``0001``).

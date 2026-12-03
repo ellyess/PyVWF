@@ -201,8 +201,8 @@ marker and the share (`docs/README.md`).
 ## ERA5 sources (`era5_sources`)
 
 One ERA5 directory can hold months from two ERA5 sources: the CDS, and the
-ARCO-ERA5 store. The ARCO fetch proposed in ellyess/PyVWF#206, not yet merged,
-marks each file it writes with the global attribute
+ARCO-ERA5 store. The ARCO fetch (`scripts/fetch/era5_arco.py`) marks each
+file it writes with the global attribute
 `pyvwf_era5_source = "arco"`. A file without it counts as CDS. The manifest's
 `era5_sources` block covers the years the run read (`loaded_years`):
 
