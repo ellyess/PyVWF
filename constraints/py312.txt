@@ -51,7 +51,7 @@ grimp==3.17
     # via import-linter
 identify==2.6.20
     # via pre-commit
-import-linter==2.15
+import-linter==2.17
     # via pyvwf (pyproject.toml)
 iniconfig==2.3.0
     # via pytest
@@ -69,7 +69,7 @@ matplotlib==3.11.2
     # via pyvwf (pyproject.toml)
 mdurl==0.1.2
     # via markdown-it-py
-mypy==2.4.0
+mypy==2.4.1
     # via pyvwf (pyproject.toml)
 mypy-extensions==1.1.0
     # via mypy
@@ -112,7 +112,7 @@ pandas==3.0.6
     #   dask
     #   geopandas
     #   xarray
-pandas-stubs==3.0.5.260914
+pandas-stubs==3.1.0.261029
     # via pyvwf (pyproject.toml)
 partd==1.4.2
     # via dask
@@ -126,7 +126,7 @@ pluggy==1.6.0
     # via
     #   pytest
     #   pytest-cov
-pre-commit==4.6.2
+pre-commit==4.7.0
     # via pyvwf (pyproject.toml)
 pyarrow==25.0.1
     # via dask
@@ -142,7 +142,7 @@ pyproj==3.8.0
     # via
     #   pyvwf (pyproject.toml)
     #   geopandas
-pytest==9.1.1
+pytest==9.2.0
     # via
     #   pyvwf (pyproject.toml)
     #   pytest-cov
@@ -165,7 +165,7 @@ requirements-parser==0.13.1
     # via deptry
 rich==15.0.0
     # via import-linter
-ruff==0.17.0
+ruff==0.17.6
     # via pyvwf (pyproject.toml)
 scikit-learn==1.9.1
     # via pyvwf (pyproject.toml)

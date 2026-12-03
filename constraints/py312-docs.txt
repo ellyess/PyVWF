@@ -102,7 +102,7 @@ mdurl==0.1.2
     # via
     #   -c constraints/py312.txt
     #   markdown-it-py
-myst-parser==5.1.0
+myst-parser==5.2.0
     # via pyvwf (pyproject.toml)
 narwhals==2.26.0
     # via
@@ -226,7 +226,7 @@ sphinxcontrib-devhelp==2.0.0
     # via sphinx
 sphinxcontrib-htmlhelp==2.1.0
     # via sphinx
-sphinxcontrib-jsmath==1.0.1
+sphinxcontrib-jsmath==2.0.0
     # via sphinx
 sphinxcontrib-qthelp==2.0.0
     # via sphinx
