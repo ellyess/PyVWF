@@ -73,8 +73,10 @@ data = [
     "entsoe-py>=0.6.0",
     "openpyxl>=3.1.0",
     "pyarrow>=12.0.0",
-    # ERA5 acquisition (scripts/fetch/era5.py --region au_nem); user-executed downloads.
-    "cdsapi>=0.7.0",
+    # ERA5 acquisition; user-executed downloads.
+    "cdsapi>=0.7.0",  # scripts/fetch/era5.py (Copernicus CDS)
+    "gcsfs>=2023.1.0",  # scripts/fetch/era5_arco.py (ARCO-ERA5 on GCS)
+    "zarr>=3.1.6",
 ]
 
 # The physics-informed correction (pyvwf.pinn) only. Kept out of the base install
@@ -150,10 +152,12 @@ markers = [
     "realdata: reads git-ignored data under input/ or output/, and skips where it is absent",
 ]
 # `python -m pytest` puts the working directory on sys.path but a bare `pytest`
-# does not, and CI invokes the bare form. tests/test_country_zonal.py imports a
-# helper from tests/test_pipeline.py, so the repo root has to be importable
-# either way.
-pythonpath = ["."]
+# does not, and CI invokes the bare form. tests/test_country_zonal.py imports
+# `tests.support`, so the repo root has to be importable either way.
+# scripts/fetch/era5_arco.py imports from its sibling era5.py, which
+# resolves when the script is run because Python puts its directory on sys.path;
+# tests load it by file, so that directory is added here.
+pythonpath = [".", "scripts/fetch"]
 # Both filters silence UPSTREAM noise, not PyVWF code, so real warnings from
 # this package stay visible. Drop each when the upstream fix ships.
 filterwarnings = [
@@ -228,8 +232,8 @@ entsoe-py = "entsoe"
 # Declared but never imported by src/, for a stated reason each:
 # - netCDF4, bottleneck: xarray's backends, loaded by name, never imported;
 # - openpyxl, pyarrow: pandas' Excel and Parquet engines, likewise;
-# - cdsapi: used only by scripts/fetch/era5.py, which deptry does not scan.
-DEP002 = ["netCDF4", "bottleneck", "openpyxl", "pyarrow", "cdsapi"]
+# - cdsapi, gcsfs, zarr: used only by scripts/fetch/, which deptry does not scan.
+DEP002 = ["netCDF4", "bottleneck", "openpyxl", "pyarrow", "cdsapi", "gcsfs", "zarr"]
 
 [tool.vulture]
 # Dead-code scan of src/ at a conservative confidence; CI runs `vulture`.

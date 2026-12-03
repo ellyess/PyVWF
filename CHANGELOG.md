@@ -52,6 +52,12 @@ their observations are rebuilt.
 
 ### Added
 
+- **`scripts/fetch/era5_arco.py`**, an alternate ERA5 fetch from
+  [ARCO-ERA5](https://github.com/google-research/arco-era5) on Google Cloud.
+  Same file names, variable names, coordinate order and CLI shape as
+  `scripts/fetch/era5.py`, with longitudes converted from ARCO's 0..360 grid
+  to Greenwich-centred [-180, 180] for boxes in that range. Needs `gcsfs`
+  and `zarr` (now in the `data` extra); no CDS account.
 - **A `run-pyvwf` skill for users**, which takes a coding agent through
   installing PyVWF, the example, a region or the user's own fleet, and
   reading the output.

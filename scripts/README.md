@@ -24,7 +24,8 @@ How to use them lives elsewhere, once each:
 ```
 scripts/
   fetch/            download raw inputs (user-executed)
-    era5.py           ERA5 for any region: --region <code> (box and years from its config)
+    era5.py           ERA5 via Copernicus CDS: --region <code> (box and years from its config)
+    era5_arco.py      ERA5 via ARCO-ERA5 on GCS (same flags and monthly layout; no CDS account)
     aemo_au.sh        AU  observations (AEMO SCADA)
     cammesa_ar.py     AR  observations (CAMMESA renewables ZIP)
     cen_cl.py         CL  observations (Coordinador SIP API; CEN_API_KEY in the environment)

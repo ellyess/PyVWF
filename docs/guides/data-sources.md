@@ -134,12 +134,54 @@ the [built-in adapters](adding-a-region.md#built-in-adapters) table.
 
 ## 3. Shared inputs (all regions)
 
-**ERA5 reanalysis (the wind field).** Copernicus CDS
-`reanalysis-era5-single-levels`, hourly 100 m + 10 m u/v winds at 0.25°. Free,
-needs a CDS account (`~/.cdsapirc`). `scripts/fetch/era5.py --region <cc>` takes
-the box and years from the region TOML, batches 3 months per CDS request (the
-cost-limit ceiling), and writes per-month `era5_<tag>_<YYYY>_<MM>.nc`. Big boxes
-(US, BR) are reduced to yearly daily means by `scripts/era5/combine.py`.
+**ERA5 reanalysis (the wind field).** Hourly 100 m + 10 m u/v winds at 0.25°,
+written as per-month `era5_<tag>_<YYYY>_<MM>.nc` under `<input-root>/era5/`.
+Two fetch paths write the same file names, variable names and coordinate
+order (Greenwich-centred longitudes for boxes in [-180, 180]); pick one:
+
+- Copernicus CDS (`reanalysis-era5-single-levels`): needs a CDS account
+  (`~/.cdsapirc`). `scripts/fetch/era5.py --region <cc>` takes the box and
+  years from the region TOML and batches 3 months per CDS request (the
+  cost-limit ceiling).
+- [ARCO-ERA5](https://github.com/google-research/arco-era5) on Google Cloud
+  (analysis-ready Zarr, anonymous GCS): no CDS account.
+  `scripts/fetch/era5_arco.py` takes the same flags; install `gcsfs` and
+  `zarr` (the `data` extra). ARCO longitudes are 0..360 and are converted to
+  [-180, 180] before writing. The files also carry the CDS `number` and
+  `expver` coordinates, so ARCO and CDS months can share one directory, and
+  winds rounded to the precision of CDS's 16-bit GRIB packing. That puts them
+  on the same step as CDS each hour, but not on the same values: the two
+  usually agree within about one packing step (about 0.001 m/s when the
+  hour's range is under 64 m/s), and within two steps in the check below.
+  Each ARCO month also sets global attributes `pyvwf_era5_source=arco` and
+  `pyvwf_era5_store` (the Zarr URI), once per file, so a mixed directory can
+  be audited without changing variables or coordinates. ARCO has no per-hour
+  ERA5T flag: hours after the store's `valid_time_stop` are written as
+  `expver` `0005` as of the fetch.
+
+In general, CDS is better for small map regions because it clips and downloads
+the exact region you request. ARCO downloads timeslices for the entire globe
+and then extracts the requested box. However, recently CDS has experienced long
+queueing times, and has introduced [restrictions](https://forum.ecmwf.int/t/data-stores-service-protection-measures-affecting-data-downloads-and-account-access-cds-ads-ewds-ecds/15481)
+on parallel downloads. ARCO is backed by Google Cloud Storage and therefore
+has far higher throughput capacity. If you're downloading a large region, and
+are on a fast connection, or using a Google Cloud VM, you may find ARCO more
+performant. Downloading one month of ERA5 data from ARCO for all of Canada
+transfers 9.6GB over the network and stores 175MB on disk.
+
+On 2026-11-28, Canada January 2020 from live ARCO
+(`input/era5/CA/era5_ca_2020_01.arco.nc`) was compared pointwise to a CDS
+file for the same month and box (`input/era5/CA/era5_ca_2020_01.nc`). The
+grids and hourly times matched (744 × 75 × 353; latitude 60.0→41.5,
+longitude −140.0→−52.0), with `number=0`, `expver=0001`, and no missing
+winds. Mean absolute differences on `u100`/`v100`/`u10`/`v10` were about
+2.3×10⁻⁴ to 3.1×10⁻⁴ m/s and maxima about 8.8×10⁻⁴ to 1.05×10⁻³ m/s;
+every point lay within two reconstructed CDS packing steps (4.88×10⁻⁴ or
+9.77×10⁻⁴ m/s that month), and about 2–3% of points exceeded one step.
+That check is one month and one box only.
+
+Big boxes (US, BR) are reduced to yearly daily means by
+`scripts/era5/combine.py`.
 
 **Which ERA5 each European config reads.** Every European config, maintained
 and scorecard alike, reads `era5/EU_2026-09`, and ES-WS reads `era5/ES`. The
