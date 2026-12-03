@@ -2,14 +2,12 @@
 
 The test matrix installs `.[dev]` from `pyproject.toml` with one of these files
 as a pip constraint, so a CI result depends on the repository rather than on
-whatever PyPI released that morning. The files are resolved per Python version
-because the stack splits across a major version: Python 3.10 resolves pandas 2
-and 3.11 and 3.12 resolve pandas 3, and both halves have caught real
-breakages. The jobs that install other extras get files of their own
-(``JOBS``): the extras job and the docs build. The Python 3.13 cell and the
-clean-wheel package job stay unpinned on purpose, so a new release still
-reaches CI before the files are refreshed, and the wheel is installed as a
-user would install it.
+whatever PyPI released that morning. One file per pinned Python keeps that
+resolution honest if the stack diverges across minor releases. The jobs that
+install other extras get files of their own (``JOBS``): the extras job and
+the docs build. The Python 3.13 cell and the clean-wheel package job stay
+unpinned on purpose, so a new release still reaches CI before the files are
+refreshed, and the wheel is installed as a user would install it.
 
     python scripts/dev/lock.py            # rewrite every file
     python scripts/dev/lock.py --check    # exit 1 if a file would change
@@ -29,7 +27,12 @@ OUT = ROOT / "constraints"
 
 #: The Python versions CI runs pinned. tests/test_tooling.py checks that
 #: the workflow's pinned cells and these files agree.
-PINNED = ("3.10", "3.11", "3.12")
+PINNED = ("3.11", "3.12")
+
+#: Requirements one pinned Python's test cell is held to, over what the free
+#: resolve would pick. 3.11 keeps pandas 2 under test, since every other cell
+#: resolves pandas 3 and pyproject.toml still allows pandas 2.
+HELD = {"3.11": ("pandas==2.3.3",)}
 
 #: Other pinned jobs: file stem -> (Python version, extras). Checked against
 #: the workflow by tests/test_tooling.py.
@@ -59,16 +62,25 @@ def job_path(stem: str) -> Path:
     return OUT / f"{stem}.txt"
 
 
-def _compile(version: str, extras: tuple[str, ...], constraint: Path | None = None) -> str:
+def _compile(
+    version: str,
+    extras: tuple[str, ...],
+    constraint: Path | None = None,
+    held: tuple[str, ...] = (),
+) -> str:
     """``uv pip compile`` of pyproject.toml with these extras, for Linux x86-64.
 
     With ``constraint``, every package the test matrix's file already pins keeps
     that version, so a job file adds packages rather than moving shared ones.
+    ``held`` requirements constrain the resolve too.
     """
     extra_args = [arg for extra in extras for arg in ("--extra", extra)]
     if constraint is not None:
         # Relative to ROOT, where uv runs: uv splits a path on its spaces.
         extra_args += ["--constraint", str(constraint.relative_to(ROOT))]
+    if held:
+        # From stdin, so the output's annotations name no temporary file.
+        extra_args += ["--constraint", "-"]
     return subprocess.run(
         [
             "uv",
@@ -84,6 +96,7 @@ def _compile(version: str, extras: tuple[str, ...], constraint: Path | None = No
             "--quiet",
         ],
         cwd=ROOT,
+        input="\n".join(held),
         capture_output=True,
         text=True,
         check=True,
@@ -92,7 +105,8 @@ def _compile(version: str, extras: tuple[str, ...], constraint: Path | None = No
 
 def resolve(version: str) -> str:
     """The test-matrix constraints text for one Python version, header included."""
-    return HEADER.format(version=version, name=path_for(version).name) + _compile(version, ("dev",))
+    header = HEADER.format(version=version, name=path_for(version).name)
+    return header + _compile(version, ("dev",), held=HELD.get(version, ()))
 
 
 def resolve_job(stem: str) -> str:

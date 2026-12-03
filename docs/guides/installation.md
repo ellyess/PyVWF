@@ -1,10 +1,10 @@
 # Installation
 
-PyVWF needs Python 3.10 or later. It is tested on 3.10, 3.11, 3.12 and 3.13.
+PyVWF needs Python 3.11 or later. It is tested on 3.11, 3.12 and 3.13.
 
 ## Three routes
 
-**pip.** Install PyVWF into any environment on Python 3.10 or later:
+**pip.** Install PyVWF into any environment on Python 3.11 or later:
 
 ```bash
 git clone https://github.com/ellyess/PyVWF.git
@@ -121,12 +121,12 @@ docker compose run --rm pyvwf \
 | Argument | Default | Effect |
 |---|---|---|
 | `EXTRAS` | empty | `"[pinn]"` adds torch, for the physics-informed correction. It adds close to a gigabyte, and the affine correction does not need it. |
-| `PYTHON_VERSION` | `3.12` | `3.10` builds against the oldest supported interpreter. |
+| `PYTHON_VERSION` | `3.12` | `3.11` builds against the oldest supported interpreter. |
 | `CONSTRAINTS` | empty | A constraints file to install against, such as `constraints/py312.txt`. Continuous integration builds with that one. |
 
 ```bash
 docker build -t pyvwf --build-arg EXTRAS="[pinn]" .
-docker build -t pyvwf --build-arg PYTHON_VERSION=3.10 .
+docker build -t pyvwf --build-arg PYTHON_VERSION=3.11 .
 ```
 
 The build resolves dependencies from `pyproject.toml`, constrained only by

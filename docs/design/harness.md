@@ -47,8 +47,8 @@ user-supplied and partly gitignored.
 
 ## Region configs
 
-TOML, because the project already ships `tomli` for Python 3.10 and stdlib
-`tomllib` covers 3.11+, so it costs no new dependency.
+TOML, because stdlib `tomllib` covers every Python PyVWF supports, so it costs
+no new dependency.
 
 [`configs/regions/au_nem.toml`](https://github.com/ellyess/PyVWF/blob/main/configs/regions/au_nem.toml)
 is a complete config, and the

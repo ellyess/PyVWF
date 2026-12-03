@@ -4,7 +4,7 @@
 # It takes the lower bounds pyproject.toml declares and pins nothing else, so
 # it builds on any Python PyVWF supports, 3.13 included. It is not the
 # environment CI tests: CI installs `pip install -e ".[dev]"` with the
-# constraints file for its Python version (constraints/py310.txt and so on),
+# constraints file for its Python version (constraints/py311.txt and so on),
 # without the `data` extra; CONTRIBUTING.md describes that route. A harness
 # run's manifest records the versions it actually ran with.
 name: pyvwf
@@ -12,7 +12,7 @@ channels:
   - conda-forge
 dependencies:
   # Python version
-  - python>=3.10
+  - python>=3.11
 
   # Core scientific stack
   - numpy>=1.24.0
