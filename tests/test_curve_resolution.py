@@ -183,6 +183,13 @@ def test_add_models_records_a_specific_power_only_match():
     assert out["model_match"].iloc[0] == "specific-power-only"
 
 
+def test_add_models_returns_no_rows_for_a_fleet_empty_after_cleaning():
+    # The manufacturer step asks difflib for as many names as the fleet has,
+    # and difflib refuses to rank none.
+    out = add_models(_metadata("VestasV", 225.0, 27.0).assign(height=0.0))
+    assert out.empty
+
+
 # --- the driver writes it where the numbers are -------------------------------
 
 

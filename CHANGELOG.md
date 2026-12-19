@@ -118,6 +118,9 @@ their observations are rebuilt.
   `scripts/analysis/`.
 - **The `slow` test marker is removed**; the fast set is
   `pytest -m "not realdata"`.
+- **The manufacturer step of curve assignment scores each manufacturer name in
+  the fleet once**, not once per turbine, so loading a turbine fleet is faster.
+  Every turbine gets the same model key as before.
 
 ### Removed
 
