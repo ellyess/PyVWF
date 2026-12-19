@@ -8,6 +8,7 @@ use.
 
 from __future__ import annotations
 
+import collections
 import difflib
 
 import numpy as np
@@ -108,11 +109,16 @@ def add_models(df: pd.DataFrame) -> pd.DataFrame:
     # Built as an object column on purpose: from pandas 3.1, .apply on a string
     # column that returns lists gives an Arrow list column, and when every list
     # is empty (no manufacturer is close) its explode raises.
-    fleet_manufacturers = df["manufacturer"].tolist()
-    matches = [
-        difflib.get_close_matches(x, fleet_manufacturers, cutoff=0.3, n=50)
-        for x in models["manufacturer"]
-    ]
+    # The candidates are the 50 best of the fleet's manufacturer column with
+    # its repeats, as get_close_matches ranks them: by score, then by name,
+    # both descending. Each distinct name is scored once and repeated as often
+    # as the fleet holds it, which gives the same list without scoring every
+    # turbine. An empty fleet has no candidates, and difflib refuses n=0.
+    counts = collections.Counter(df["manufacturer"].tolist())
+    matches = []
+    for x in models["manufacturer"]:
+        ranked = difflib.get_close_matches(x, list(counts), cutoff=0.3, n=max(len(counts), 1))
+        matches.append([name for name in ranked for _ in range(counts[name])][:50])
     cand = models.assign(match=pd.Series(matches, index=models.index, dtype=object)).explode(
         "match"
     )

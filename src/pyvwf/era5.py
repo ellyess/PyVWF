@@ -1,5 +1,9 @@
 """ERA5 reanalysis import and preprocessing utilities."""
 
+import glob
+import multiprocessing
+import os
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from typing import cast
 
@@ -96,6 +100,33 @@ def _extent_shortfall(ds: xr.Dataset, bbox: tuple[float, float, float, float]) -
     }
     steps = {"west": step_lon, "east": step_lon, "south": step_lat, "north": step_lat}
     return {side: float(d) for side, d in short.items() if d > steps[side] + 1e-9}
+
+
+def _read_era5_file(path, bbox, years):
+    """One file's part of :func:`prep_era5`'s read: renamed, cut and loaded.
+
+    Module level so a worker process can import it. Every step works on each
+    time step and grid cell alone, so a file cut on its own matches its part of
+    the whole record cut at once.
+    """
+    with xr.open_dataset(path) as ds:
+        ds = unify_time_coordinate(ds)
+        for old, new in [("longitude", "lon"), ("latitude", "lat")]:
+            if old in ds.coords:
+                ds = ds.rename({old: new})
+        # 0..360 downloads sliced with [-180, 180] boxes fail silently: normalise.
+        ds = _normalise_longitudes(ds)
+        if bbox is not None:
+            ds = _slice_bbox(ds, bbox)
+        if years is not None:
+            ds = ds.sel(time=slice(f"{years[0]}-01-01", f"{years[1]}-12-31"))
+        return ds.load()
+
+
+#: Environment variable setting how many processes :func:`prep_era5` reads the
+#: files with. Reading them can take most of a run, and netCDF reads hold a
+#: process-wide lock, so only processes read in parallel.
+ERA5_WORKERS_ENV = "PYVWF_ERA5_WORKERS"
 
 
 ROUGHNESS_TREATMENTS = ("stored", "derived")
@@ -362,6 +393,12 @@ def prep_era5(
             else reads across a year's end. The years are recorded as
             ``pyvwf_era5_window``. Default None reads the whole record.
 
+    The files are read one by one in this process, or across
+    ``PYVWF_ERA5_WORKERS`` processes when that is above 1; the result is the
+    same to the bit. The workers are started with ``spawn``, which imports the
+    calling script again, so a script run with it set must guard its entry
+    point with ``if __name__ == "__main__":``.
+
     Returns:
         xarray.Dataset: Preprocessed ERA5 dataset. Its ``pyvwf_era5_sources``
         attribute is :func:`era5_sources` over the files and years read.
@@ -369,8 +406,31 @@ def prep_era5(
     print(f"prepping ERA5 data for {country}, train={train}, calc_z0={calc_z0}")
 
     data_dir = Path(era5_dir)
-    path = str(data_dir / "*.nc")
-    ds = xr.open_mfdataset(path, combine="by_coords", parallel=False)
+    # Sorted as strings, the order xarray's open_mfdataset read them in.
+    files = sorted(glob.glob(str(data_dir / "*.nc")))
+    if not files:
+        raise OSError("no files to open")
+    workers = int(os.environ.get(ERA5_WORKERS_ENV, "0") or "0")
+    tasks = (files, [bbox] * len(files), [years] * len(files))
+    if workers > 1:
+        spawn = multiprocessing.get_context("spawn")
+        with ProcessPoolExecutor(min(workers, len(files)), mp_context=spawn) as pool:
+            parts = list(pool.map(_read_era5_file, *tasks))
+    else:
+        parts = list(map(_read_era5_file, *tasks))
+    # Combined as open_mfdataset combined them, keeping the first file's
+    # attributes; a file with no hour in the years read is left out. The parts
+    # are dropped once combined: kept, they held a second copy of the hourly
+    # record through the roughness step, the run's peak memory.
+    attrs = dict(parts[0].attrs)
+    ds = cast(
+        xr.Dataset,
+        xr.combine_by_coords(
+            [part for part in parts if part.sizes.get("time", 1)], combine_attrs="override"
+        ),
+    )
+    del parts
+    ds.attrs = attrs
     sources = era5_sources(
         sorted(data_dir.glob("*.nc")),
         None if years is None else range(years[0], years[1] + 1),
@@ -379,19 +439,8 @@ def prep_era5(
     # mixed directory; pyvwf_era5_sources replaces them.
     for name in (SOURCE_ATTR, "pyvwf_era5_store"):
         ds.attrs.pop(name, None)
-    ds = unify_time_coordinate(ds)
 
-    # Standardize coordinate names EARLY (so bbox slicing works)
-    for old, new in [("longitude", "lon"), ("latitude", "lat")]:
-        if old in ds.coords:
-            ds = ds.rename({old: new})
-
-    # 0..360 downloads sliced with [-180, 180] boxes fail silently: normalise.
-    ds = _normalise_longitudes(ds)
-
-    # Apply bbox slice early (big memory/time win before .load())
     if bbox is not None:
-        ds = _slice_bbox(ds, bbox)
         # The cheap check: a download that stops short of the box would leave
         # units beyond the data. The ES, IT and PT country boxes reached south
         # of the old `era5/EU` archive's 42N edge, and nothing said so at load
@@ -405,10 +454,6 @@ def prep_era5(
                 "unless the region allows extrapolation.",
                 stacklevel=2,
             )
-
-    if years is not None:
-        ds = ds.sel(time=slice(f"{years[0]}-01-01", f"{years[1]}-12-31"))
-    ds = ds.load()  # now load only the sliced subset
 
     # Wind speed at 100m. Pre-combined files may already carry wnd100m
     # (computed from HOURLY components before any daily averaging: mean

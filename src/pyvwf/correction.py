@@ -183,6 +183,7 @@ def find_offset(
     bounds=OFFSET_BOUNDS,
     verbose=False,
     seasons=None,
+    cluster_ws=None,
 ):
     """Optimize the additive offset correction factor.
 
@@ -202,6 +203,12 @@ def find_offset(
         seasons: Optional season-name → month-list mapping, for regions
             whose seasons differ from the Northern-Hemisphere defaults.
             Default None keeps the hardcoded NH season months.
+        cluster_ws (dict, optional): Each cluster's hub-height winds over the
+            whole of ``reanalysis``, ``interpolate_wind(reanalysis, units)`` for
+            the cluster's units, keyed by cluster. The row's period is then cut
+            from them rather than interpolated again. Interpolation is pointwise
+            in time, so the winds are the same to the bit; a fit over many
+            periods per cluster spent most of its time interpolating them.
 
     Returns:
         float: The offset, or np.nan when the search refuses (see
@@ -210,12 +217,8 @@ def find_offset(
     # Parse time slice to months
     months = parse_time_slice(row["time_slice"], seasons)
 
-    # Pre-filter reanalysis data once
-    reanalysis_filtered = reanalysis.sel(
-        time=np.logical_and(
-            reanalysis.time.dt.year == row.year, reanalysis.time.dt.month.isin(months)
-        )
-    )
+    def in_period(data):
+        return np.logical_and(data.time.dt.year == row.year, data.time.dt.month.isin(months))
 
     # Pre-filter cluster turbines once
     cluster_turbs = turb_info.loc[turb_info["cluster"] == row.cluster].copy()
@@ -228,8 +231,17 @@ def find_offset(
             )
         return np.nan
 
-    # Pre-compute interpolated wind speeds once for this row
-    unc_ws = interpolate_wind(reanalysis_filtered, cluster_turbs)
+    if cluster_ws is None:
+        unc_ws = interpolate_wind(reanalysis.sel(time=in_period(reanalysis)), cluster_turbs)
+    else:
+        # Cut in the winds' own memory order. A boolean selection returns C
+        # order, interpolating the period returns interpolate_wind's order,
+        # which is time-contiguous, and the time mean in fast_simulate_cf sums
+        # in memory order: in C order the offsets moved in the last bit.
+        full = cluster_ws[row.cluster]
+        unc_ws = full.sel(time=in_period(full))
+        if full.values.flags.f_contiguous:
+            unc_ws = unc_ws.copy(data=np.asfortranarray(unc_ws.values))
 
     # Pre-extract numpy arrays for fast iteration (avoids xarray overhead per iteration)
     offset_arrays = prepare_offset_arrays(unc_ws, powerCurveFile)
