@@ -562,11 +562,14 @@ stage 0; transfer was never tested.
 **Years:** none involved.
 **Record:** [`agent-critics.md`](https://github.com/ellyess/PyVWF/blob/archive/research-2026-10-27/docs/findings/agent-critics.md),
 registered in `docs/findings/agent-critics-prereg.md` (on main); summary in
-`scripts/dev/agent_evals/results-2026-10-16.md`. The two runs against a
-baseline: `docs/findings/agent-critics-baseline.md` and
+[`results-2026-10-16.md`](https://github.com/ellyess/PyVWF/blob/88c2957/scripts/dev/agent_evals/results-2026-10-16.md).
+The two runs against a baseline: `docs/findings/agent-critics-baseline.md` and
 `docs/findings/agent-critics-docs.md`, registered in their `-prereg`
-documents; summaries in `scripts/dev/agent_evals/results-2026-10-29.md` and
-`results-2026-10-29-docs.md`.
+documents; summaries in
+[`results-2026-10-29.md`](https://github.com/ellyess/PyVWF/blob/88c2957/scripts/dev/agent_evals/results-2026-10-29.md) and
+[`results-2026-10-29-docs.md`](https://github.com/ellyess/PyVWF/blob/88c2957/scripts/dev/agent_evals/results-2026-10-29-docs.md).
+The proposal critics and the evaluation harness left `main` on 2026-12-19, on
+this result; both are at commit `88c2957`.
 
 The three review agents were each run once on ten proposals, five seeded
 defects and their five fixed controls, on 2026-10-16. **They failed the

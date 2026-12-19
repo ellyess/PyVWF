@@ -94,10 +94,9 @@ For the lines a change adds or edits:
   `provenance-guard` checks before any release-shaped action; `run-pyvwf`
   helps a user install PyVWF, run a region or their own fleet, and read the
   output.
-- Agents (`.claude/agents/`): `method-critic`, `implementation-critic` and
-  `red-team` judge a proposal independently, evaluated in
-  `scripts/dev/agent_evals/`. `docs-critic` reviews a change to a published
-  page.
+- Agents (`.claude/agents/`): `docs-critic` reviews a change to a published
+  page. For an independent review of a method change, run `/code-review` in a
+  fresh session.
 - **Before committing a change to `README.md`, `docs/results.md`,
   `docs/archive.md`, the scorecard or `CHANGELOG.md`, run `docs-critic` on the
   diff** and fix what it reports.

@@ -1,6 +1,6 @@
 ---
 name: docs-critic
-description: Reviewer for a change to a published PyVWF page (README.md, docs/results.md, docs/archive.md, the scorecard, CHANGELOG.md). Use before committing such a change, and before any release, to check every count against its table, every claim against its evidence, and whether each check cited could fire both ways. Read-only; reports and stops. Not for code review, proposals (use the other critics) or findings drafts in progress.
+description: Reviewer for a change to a published PyVWF page (README.md, docs/results.md, docs/archive.md, the scorecard, CHANGELOG.md). Use before committing such a change, and before any release, to check every count against its table, every claim against its evidence, and whether each check cited could fire both ways. Read-only; reports and stops. Not for code review, proposals or findings drafts in progress.
 tools: Read, Grep, Glob, Bash
 model: opus
 hooks:

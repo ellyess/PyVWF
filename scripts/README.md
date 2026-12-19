@@ -48,7 +48,6 @@ scripts/
     run_locked.py                  run a command holding the run lock: -- <command>
     stamp.py                       run a local-only suite (realdata, pinn) and stamp the code it tested
     lock.py                        write the CI constraints files (constraints/), or --check them
-    agent_evals/evals.py           score the review agents on pre-registered cases: prepare, judge, score
   analysis/         tools that run across regions
     run_hindcast.py                national monthly CF hindcast against the record
     export_correction_field.py     a region's gridded factor field, as NetCDF
