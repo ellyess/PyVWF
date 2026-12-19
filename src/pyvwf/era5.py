@@ -419,14 +419,18 @@ def prep_era5(
     else:
         parts = list(map(_read_era5_file, *tasks))
     # Combined as open_mfdataset combined them, keeping the first file's
-    # attributes; a file with no hour in the years read is left out.
+    # attributes; a file with no hour in the years read is left out. The parts
+    # are dropped once combined: kept, they held a second copy of the hourly
+    # record through the roughness step, the run's peak memory.
+    attrs = dict(parts[0].attrs)
     ds = cast(
         xr.Dataset,
         xr.combine_by_coords(
             [part for part in parts if part.sizes.get("time", 1)], combine_attrs="override"
         ),
     )
-    ds.attrs = dict(parts[0].attrs)
+    del parts
+    ds.attrs = attrs
     sources = era5_sources(
         sorted(data_dir.glob("*.nc")),
         None if years is None else range(years[0], years[1] + 1),
