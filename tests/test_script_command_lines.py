@@ -64,6 +64,10 @@ RECORDED: dict[str, list[tuple[list[str], tuple[str, tuple, dict]]]] = {
         ([], ("main", (set(), False), {})),
         (["--skip", "docs", "--skip", "pytest"], ("main", ({"docs", "pytest"}, False), {})),
     ],
+    # The command its docstring and CI give.
+    "scripts/dev/check_pin_changes.py": [
+        (["origin/main", "HEAD"], ("main", ("origin/main", "HEAD"), {})),
+    ],
     # The start-year backfill's own docstring gives both.
     "scripts/region_tools/backfill_gwpt_start_years.py": [
         (

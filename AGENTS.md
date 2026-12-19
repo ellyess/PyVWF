@@ -69,6 +69,9 @@ The rest are in `CONTRIBUTING.md`.
 - **Keep negative results,** as prominently as positive ones.
 - **Correct a wrong claim in place, with a date:** a correction notice in a
   findings document, a dated bracket in dated history such as the CHANGELOG.
+- **A commit that edits a pinned value carries a `Pin-change:` trailer** with
+  the reason and the size of the movement. CI fails a pull request without one
+  (`scripts/dev/check_pin_changes.py` lists the pinned paths).
 
 ## Writing
 

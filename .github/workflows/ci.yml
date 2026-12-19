@@ -56,6 +56,20 @@ jobs:
         # without the hooks installed would otherwise pass here.
         run: pre-commit run --all-files --show-diff-on-failure
 
+  pin-changes:
+    # A pull request that edits a pinned expected value (pin data, pin tests,
+    # the golden regression, the scorecard) must say why in a Pin-change:
+    # commit trailer. scripts/dev/check_pin_changes.py says what counts.
+    name: Pinned values changed with a reason
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Check pinned values
+        run: python3 scripts/dev/check_pin_changes.py "origin/${{ github.base_ref }}" HEAD
+
   test:
     name: Test (Python ${{ matrix.python-version }})
     runs-on: ubuntu-latest

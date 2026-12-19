@@ -31,9 +31,10 @@ skipped for want of inputs:
 ## Pinned outputs
 
 - [ ] No pinned output moved.
-- [ ] A pinned output moved. It is re-recorded in the same commit, the
-      CHANGELOG says what moved and why under `[Unreleased]`, and the size of
-      each movement is above.
+- [ ] A pinned output moved. It is re-recorded in the same commit, whose
+      message has a `Pin-change:` trailer (CI checks for it), the CHANGELOG
+      says what moved and why under `[Unreleased]`, and the size of each
+      movement is above.
 
 ## AI assistance
 
