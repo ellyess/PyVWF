@@ -6,27 +6,21 @@
 [![License: BSD-3-Clause](https://img.shields.io/badge/license-BSD--3--Clause-green)](LICENSE)
 [![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.21236619-blue)](https://doi.org/10.5281/zenodo.21236619)
 
-PyVWF turns atmospheric reanalysis (ERA5) into bias-corrected wind power
-generation. It began as a Python implementation of the
-[VWF model](https://github.com/renewables-ninja/pyvwf) by Iain Staffell, which
-underpins the wind simulations on
-[Renewables.ninja](https://www.renewables.ninja/), and implements the granular
-bias-correction method of
-[Benmoufok et al. (2024)](https://doi.org/10.1016/j.energy.2024.133759), with a
-validation harness that fits and scores the correction against observed
-generation in fifteen regions, at turbine and country level.
+PyVWF turns ERA5 reanalysis into bias-corrected wind power generation. It
+started as a Python version of Iain Staffell's
+[VWF model](https://github.com/renewables-ninja/pyvwf), which runs the wind
+simulations on [Renewables.ninja](https://www.renewables.ninja/), and it
+implements the bias correction of
+[Benmoufok et al. (2024)](https://doi.org/10.1016/j.energy.2024.133759).
 
-Raw reanalysis winds carry systematic, location-dependent biases, so capacity
-factors simulated straight from ERA5 drift away from what fleets generate.
-PyVWF learns a per-cluster, per-time-slice affine correction of the **wind
-speed** (`w_corrected = a*w + b`) from observed generation, then converts the
-corrected wind to power, so the non-linear speed-to-power step operates on
-corrected winds. It exposes the whole training workflow, so the factors are
-yours to inspect, map and retrain at whatever spatial resolution and time slice
-your observations support. Every run writes a manifest recording the package
-version, the git state, the region config and the curve library behind its
-numbers, and [`pyvwf.viz`](docs/guides/visualisation.md) turns it into
-diagnostic figures, including maps of what the correction learned per cluster.
+ERA5 winds are biased, and the bias changes from place to place. So capacity
+factors simulated straight from ERA5 drift away from what wind farms actually
+generate. PyVWF learns an affine correction of the wind speed
+(`w_corrected = a*w + b`) from observed generation, for each cluster of units
+and each time slice. It then converts the corrected wind to power, so the
+non-linear power curve works on corrected winds. Every run records the code,
+config and curve library behind its numbers, and
+[`pyvwf.viz`](docs/guides/visualisation.md) maps what the correction learned.
 
 ```mermaid
 flowchart TD
@@ -48,20 +42,15 @@ python examples/run_minimal.py   # synthetic data, no downloads, a few seconds
 ```
 
 With conda, replace the `pip` line with
-`conda env create -f environment.yaml && conda activate pyvwf`.
+`conda env create -f environment.yaml && conda activate pyvwf`. The example
+prints the error the correction removed. The
+[installation guide](docs/guides/installation.md) covers the optional extras
+and Docker.
 
-The example runs the whole workflow on bundled synthetic weather and
-observations and prints the error the correction removed. Five optional extras
-add data acquisition, development tools, the docs build, the parallel offset
-fit and the physics-informed correction; the
-[installation guide](docs/guides/installation.md) says what each needs, and
-covers the Docker image.
-
-To correct your own fleet, supply two CSV files, unit metadata and monthly
-generation, and the harness fits and scores the correction:
-[your own fleet data](docs/guides/training.md#your-own-fleet-data). To run a
-shipped region, build its inputs with its [runbook](docs/runbooks/nz.md) (each
-region has one) and run its config:
+To correct your own fleet, you need two CSV files, one of unit metadata and one
+of monthly generation ([your own fleet data](docs/guides/training.md#your-own-fleet-data)).
+To run a shipped region, build its inputs with its runbook (the
+[New Zealand one](docs/runbooks/nz.md), for example) and run its config:
 
 ```bash
 pyvwf-validate train --region configs/regions/nz.toml
@@ -69,31 +58,21 @@ pyvwf-validate evaluate --region configs/regions/nz.toml \
     --train-run output/validation/NZ/train-<timestamp>
 ```
 
-That is the maintained config, which sweeps its cluster counts. To reproduce a
-row of the table below, run the row's scorecard config under the input root its
-curve library needs, as the scorecard's
-[Reproducing a row](docs/scorecard.md#reproducing-a-row) section describes.
-
 The [training guide](docs/guides/training.md) covers the region config, the
-input root that decides which power-curve library a run uses, and the
-`transfer` command.
-
-Working with a coding agent in a checkout? The
-[`run-pyvwf` skill](skills/run-pyvwf/SKILL.md) takes it through the same steps:
-installing, the example, a region or your own fleet, and reading what the run
-wrote. Claude Code finds it through `.claude/skills`; point another agent at
-the file.
+input root and the `transfer` command. If you work with a coding agent, point
+it at the [`run-pyvwf` skill](skills/run-pyvwf/SKILL.md), which takes it
+through the same steps.
 
 ## Results
 
 The correction lowers the error in fourteen of the fifteen regions below, and
-makes France worse; most fits carry a caveat marker, and the corrections do not
+makes France worse. Most fits carry a caveat marker, and the corrections do not
 transfer between regions
-([why](docs/results.md#why-corrections-do-not-transfer)). Capacity-factor RMSE
-before and after correction, each region scored on
-training years and a single test year it never saw. Turbine-level rows score
-each farm or turbine; country-level rows score the national series, simulated
-on each grid's representative turbine.
+([why](docs/results.md#why-corrections-do-not-transfer)). The table gives
+capacity-factor RMSE, fitted on the training years and scored on a single test
+year the fit never saw. Turbine-level rows score each farm or turbine.
+Country-level rows score the national series, simulated on a representative
+turbine.
 
 | Region | Level | Train → test | Uncorrected | Corrected |
 |---|---|---|---|---|
@@ -113,88 +92,72 @@ on each grid's representative turbine.
 | Norway (NO) | country | 2015-21 → 2023 | 0.131 | **0.026** † |
 | Spain (ES) | country | 2015-21 → 2023 | 0.071 | **0.030** |
 
-The correction lowers RMSE in all nine turbine-level fleets and in five of the
-six country-level ones; in France it raises it, from 0.019 to 0.022. Read the
-numbers with their markers:
+Read each number with its markers:
 
-- **†** The fit is degenerate: a cluster's scalar falls outside 0.2 to 3.0 or its
-  offset did not converge. The aggregate is real, but the per-cluster factors
-  are not all usable. Seven of the nine turbine-level rows and two of the six
-  country-level rows carry it; only Denmark and New Zealand are clean at
-  turbine level.
-- **‡** The gain cannot be distinguished from zero when the test year's units
+- † means the fit is degenerate: a cluster's scalar falls outside 0.2 to 3.0,
+  or its offset did not converge. The aggregate is real, but not every
+  per-cluster factor is usable. Seven of the nine turbine-level rows carry it,
+  and two of the six country-level rows.
+- ‡ means the gain cannot be told apart from zero when the test year's units
   are resampled.
-- **§** A small share of the fleet lies outside the loaded ERA5 extent, and its
-  winds were extrapolated.
-- Italy and Portugal are suspended: on their representative turbine's curve
-  most of their fits are refused. The Netherlands is excluded for a defect in
-  its observed series.
-- One test year per region, and screening-level throughout, not an accredited
-  yield assessment.
+- § means a small share of the fleet lies outside the loaded ERA5 extent, so
+  its winds were extrapolated.
+- Italy and Portugal are suspended, because most of their fits are refused on
+  their representative turbine's curve. The Netherlands is excluded for a
+  defect in its observed series.
 
-Every number, the run behind it, its fit quality and the size of each marked
-share are in the [scorecard](docs/scorecard.md), which is their home;
-`tests/test_readme_results.py` checks this table against it. Every study
-behind it, negative results included, has an entry on the
-[results page](docs/results.md).
+The [scorecard](docs/scorecard.md) is the home of these numbers, with the run
+behind each one and [how to reproduce it](docs/scorecard.md#reproducing-a-row).
+`tests/test_readme_results.py` checks this table against it. Every finished
+study, negative results included, is on the [results page](docs/results.md).
 
 ## Physics-informed correction (experimental)
 
 `pyvwf.pinn` is a research alternative to the affine correction, for a region
-with no observed generation to fit against. It replaces the fitted factors with
-four bounded physical quantities learned inside a differentiable forward
-operator. It is under active study, is not wired into the harness, has no
-stable API, and needs the optional `pinn` extra; the method and its results are
-on the [results page](docs/results.md#physics-informed-correction).
+with no observed generation to fit against. It is experimental and
+unpublished, `pyvwf-validate` does not use it, and it has no stable API. The
+method and its results so far are on the
+[results page](docs/results.md#physics-informed-correction).
 
 ## Limitations
 
-- **The correction is statistical, not physical.** Wake effects are not
-  modelled explicitly, and the choice of power curve strongly influences the
-  result.
-- **Screening-level, not an accredited yield assessment.** Nothing here is
+- The correction is statistical. It does not model wake effects explicitly, and
+  the choice of power curve changes the result a lot.
+- PyVWF is screening-level, not an accredited yield assessment. Nothing here is
   MEASNET or DNV accredited, and none of it is investment advice.
-- **One test year per region.** The reportable result is the drop from
-  uncorrected to corrected. Orderings between two close configurations are not
-  meaningful, and neither is the exact best cluster count.
+- Each region has one test year. The result to report is the drop from
+  uncorrected to corrected. The ordering of two close configurations means
+  nothing, and neither does the exact best cluster count.
 
 The full list is in [docs/design/limitations.md](docs/design/limitations.md).
 
 ## How this is built
 
-PyVWF was written by hand during the maintainer's PhD at Imperial College
-London from 2022: the method, the affine correction and its first validation
-predate any coding agent. Since mid-2026 it has been developed with Claude Code,
-a coding agent, under written rules ([AGENTS.md](AGENTS.md)) and guards a
-machine checks. The maintainer owns the method, the gates and every scientific
-decision, and sees each diff before it is committed.
+I wrote PyVWF by hand during my PhD at Imperial College London, from 2022. The
+method, the affine correction and its first validation all came before I used
+any coding agent. Since mid-2026 I have developed it with Claude Code, under
+written rules ([AGENTS.md](AGENTS.md)) and checks a machine runs. I make every
+scientific decision, and I review every diff before it is committed.
 
-- [Development with coding agents](docs/design/ai-native-development.md): who
-  decides what, which guards a machine enforces and what each misses, the
-  failure behind each rule, the mistakes that reached publication, and a
-  [case study](docs/design/ai-native-development.md#case-study-a-stale-comparison-in-the-physics-informed-study)
-  of an agent's error caught and withdrawn on the record.
-- Pre-registered studies: gates fixed before the run they judge, and kept when
-  they fail. [One study](https://github.com/ellyess/PyVWF/blob/archive/research-2026-10-27/docs/findings/method-physics-informed-turbine-prereg.md)
-  was registered before any fit and
-  [reported](https://github.com/ellyess/PyVWF/blob/archive/research-2026-10-27/docs/findings/method-physics-informed-turbine.md)
-  with the control that failed it.
-- The research record is archived whole at tag `archive/research-2026-10-27`
-  ([what is there and how to cite it](docs/archive.md)).
+[Development with coding agents](docs/design/ai-native-development.md) lists
+what each check misses and the mistakes that reached publication. The research
+record is archived at tag `archive/research-2026-10-27`
+([archive.md](docs/archive.md)), including
+[a study](https://github.com/ellyess/PyVWF/blob/archive/research-2026-10-27/docs/findings/method-physics-informed-turbine-prereg.md)
+registered before any fit and
+[reported](https://github.com/ellyess/PyVWF/blob/archive/research-2026-10-27/docs/findings/method-physics-informed-turbine.md)
+with the control that failed it.
 
 ## Documentation
 
-Hosted at [pyvwf.readthedocs.io](https://pyvwf.readthedocs.io/), and readable as
-plain Markdown in [`docs/`](docs/README.md): the guides (installation, data
-sources, training, outputs, adding a region or a study), one runbook per region,
-the [scorecard](docs/scorecard.md), the [results](docs/results.md) and the
-design notes.
+The documentation is at [pyvwf.readthedocs.io](https://pyvwf.readthedocs.io/),
+and the same pages are plain Markdown in [`docs/`](docs/README.md).
 
 ## Citation
 
 Please cite both the software and the method paper. The Zenodo DOI is the
-*concept* DOI; for the exact version you ran, take the version-specific DOI
-from the [record](https://doi.org/10.5281/zenodo.21236619).
+*concept* DOI. For the exact version you ran, take the version DOI from the
+[record](https://doi.org/10.5281/zenodo.21236619).
 
 > Benmoufok, E. F., Warder, S. C., and Piggott, M. D. *PyVWF: An open Python
 > framework for bias-corrected wind power simulation from reanalysis data.*
@@ -205,18 +168,18 @@ from the [record](https://doi.org/10.5281/zenodo.21236619).
 > spatial and temporal bias correction of reanalysis data.* Energy.
 > [doi:10.1016/j.energy.2024.133759](https://doi.org/10.1016/j.energy.2024.133759)
 
-The method is also applied in Wang et al. (2026), *Energy Conversion and
+Wang et al. (2026) also applies the method, in *Energy Conversion and
 Management*, [doi:10.1016/j.enconman.2026.121066](https://doi.org/10.1016/j.enconman.2026.121066).
-Machine-readable metadata is in [`CITATION.cff`](CITATION.cff), the commit
-behind each published result in [publications.md](docs/publications.md), and
-the research archive's own citation in [archive.md](docs/archive.md).
+[`CITATION.cff`](CITATION.cff) has the metadata, and
+[publications.md](docs/publications.md) the commit behind each published
+result.
 
 ## Contributing
 
-Contributions are welcome, especially documentation, new bias-correction
-methods, validation case studies and performance work. See
-[CONTRIBUTING.md](CONTRIBUTING.md) for setup, tests and pull-request guidelines,
-and open an issue to discuss larger changes first.
+I am happy to take contributions, especially documentation, new bias-correction
+methods, validation case studies and performance work.
+[CONTRIBUTING.md](CONTRIBUTING.md) covers setup and tests. For a larger change,
+open an issue first.
 
 ## Credits, contact and licence
 
@@ -228,5 +191,5 @@ Stefan Pfenninger and Iain Staffell.
 PyVWF is released under the [BSD-3-Clause licence](LICENSE), as is the bundled
 open library of power curves, which derives from the NREL turbine-models
 archive. Licensed curve libraries and confidential observations are not
-redistributed; [data sources](docs/guides/data-sources.md) gives each source's
-terms.
+redistributed, and [data sources](docs/guides/data-sources.md) gives each
+source's terms.

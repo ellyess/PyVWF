@@ -64,53 +64,9 @@ RECORDED: dict[str, list[tuple[list[str], tuple[str, tuple, dict]]]] = {
         ([], ("main", (set(), False), {})),
         (["--skip", "docs", "--skip", "pytest"], ("main", ({"docs", "pytest"}, False), {})),
     ],
-    # The command docs/design/ai-native-development.md gives.
-    # The commands the driver's docstring and docs/findings/agent-critics-prereg.md
-    # give, and the docs suite's from docs/findings/agent-critics-docs-prereg.md.
-    "scripts/dev/agent_evals/evals.py": [
-        (
-            [
-                "prepare",
-                "--label",
-                "2026-10-16",
-                "--critic-model",
-                "claude-opus-5-5",
-                "--judge-model",
-                "claude-sonnet-5-5",
-            ],
-            (
-                "main",
-                (
-                    "prepare",
-                    "2026-10-16",
-                    "claude-opus-5-5",
-                    "claude-sonnet-5-5",
-                    None,
-                    "proposals",
-                ),
-                {},
-            ),
-        ),
-        (
-            ["judge", "--label", "2026-10-16"],
-            ("main", ("judge", "2026-10-16", None, None, None, "proposals"), {}),
-        ),
-        (
-            ["score", "--label", "2026-10-16"],
-            ("main", ("score", "2026-10-16", None, None, None, "proposals"), {}),
-        ),
-        (
-            [
-                "prepare",
-                "--suite",
-                "docs",
-                "--label",
-                "<date>",
-                "--judge-model",
-                "claude-sonnet-5-5",
-            ],
-            ("main", ("prepare", "<date>", None, "claude-sonnet-5-5", None, "docs"), {}),
-        ),
+    # The command its docstring and CI give.
+    "scripts/dev/check_pin_changes.py": [
+        (["origin/main", "HEAD"], ("main", ("origin/main", "HEAD"), {})),
     ],
     # The start-year backfill's own docstring gives both.
     "scripts/region_tools/backfill_gwpt_start_years.py": [

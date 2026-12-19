@@ -146,6 +146,10 @@ their observations are rebuilt.
   ignored on main; `docs/publications.md` gives its status. The desktop app's
   `.claude/launch.json` is no longer tracked, and Claude Code's worktrees are
   ignored.
+- **The proposal critics and their evaluation harness**: `method-critic`,
+  `implementation-critic`, `red-team`, `scripts/dev/agent_evals/` and its
+  tests. Their model-matched evaluation found no measurable difference from a
+  generic reviewer. `docs/archive.md` names the commit that keeps them.
 
 ### Fixed
 

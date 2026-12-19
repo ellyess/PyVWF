@@ -141,44 +141,6 @@ def test_run_lock_lets_shell_writes_through_without_a_lock(repo):
     assert _hook(repo, RUN_LOCK, "Bash", {"command": "echo x > new.py"}) == 0
 
 
-# guard_docs_critic: the docs-critic agent's Bash is read-only git and wc
-
-DOCS_CRITIC = ".claude/hooks/guard_docs_critic.py"
-
-
-@pytest.mark.parametrize(
-    "command",
-    [
-        "git diff",
-        "git diff --stat HEAD~1",
-        "git show 8105277:README.md",
-        "git log --oneline -5",
-        "git diff | wc -l",
-        "git diff && git log -1",
-    ],
-)
-def test_docs_critic_allows_read_only_git_and_wc(repo, command):
-    assert _hook(repo, DOCS_CRITIC, "Bash", {"command": command}) == 0
-
-
-@pytest.mark.parametrize(
-    "command",
-    [
-        "git diff --output=x.md",
-        "git show HEAD --output /tmp/a",
-        "git -C . diff",
-        "git commit -m x",
-        "git diff > x.md",
-        "cat README.md",
-        "git diff; touch y",
-        "echo $(git diff)",
-        "git diff 'unterminated",
-    ],
-)
-def test_docs_critic_blocks_everything_else(repo, command):
-    assert _hook(repo, DOCS_CRITIC, "Bash", {"command": command}) == 2
-
-
 def _deny_matches(rule: str, command: str) -> bool:
     """A Bash deny rule against a command, by the documented wildcard rule.
 

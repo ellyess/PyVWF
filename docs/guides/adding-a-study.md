@@ -29,6 +29,8 @@ example `method-roughness-treatment`.
    - Fix every gate and prediction in it.
    - Name each comparator by its files, not by a label.
    - State the training years and the single test year.
+   - Restore `tests/test_prereg_format.py` from commit `479b705`, which checks
+     these fields, if this is the first active study since it was removed.
 2. Commit the pre-registration before any code that could produce a result.
 3. Write the driver in `scripts/studies/<stem>/`.
 4. Add the driver's recorded command line to `RECORDED` in

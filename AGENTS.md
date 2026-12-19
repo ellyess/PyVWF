@@ -1,8 +1,11 @@
 # Instructions for coding agents
 
 These rules apply to any agent working in PyVWF, and to anyone using one.
-`src/pyvwf/AGENTS.md` adds the rules for package code. Why each rule exists,
-and what each guard misses, is in `docs/design/ai-native-development.md`.
+`src/pyvwf/AGENTS.md` adds the rules for package code.
+
+PyVWF is in maintenance: the method is settled and no study is open. Work is
+fixes, speed, data upkeep and documentation. A new scientific claim means
+opening a study first (`docs/guides/adding-a-study.md`).
 
 ## Commands
 
@@ -66,6 +69,9 @@ The rest are in `CONTRIBUTING.md`.
 - **Keep negative results,** as prominently as positive ones.
 - **Correct a wrong claim in place, with a date:** a correction notice in a
   findings document, a dated bracket in dated history such as the CHANGELOG.
+- **A commit that edits a pinned value carries a `Pin-change:` trailer** with
+  the reason and the size of the movement. CI fails a pull request without one
+  (`scripts/dev/check_pin_changes.py` lists the pinned paths).
 
 ## Writing
 
@@ -74,19 +80,6 @@ The rest are in `CONTRIBUTING.md`.
 - Use the terms in `docs/CONTEXT.md`.
 - CHANGELOG entries go under `[Unreleased]`, with no numbers.
 
-## Code size
-
-For the lines a change adds or edits:
-
-- **No function or class with one caller,** unless public, a registry entry, or
-  a split of a function `CONTRIBUTING.md` lists as too long.
-- **No constant repeating a default** set elsewhere; read it from there.
-- **No check the types or caller already guarantee;** no `try`/`except`
-  around code that cannot fail.
-- **Comments say why.** Public names keep a Google-style docstring.
-- **Edit the existing path;** no `_v2`, no flag keeping an old branch alive.
-- **Report an unrelated problem as a follow-up,** not in the same change.
-
 ## Skills and agents
 
 - Skills (`skills/`, linked as `.claude/skills`): `new-region` adds a region in gated phases;
@@ -94,10 +87,6 @@ For the lines a change adds or edits:
   `provenance-guard` checks before any release-shaped action; `run-pyvwf`
   helps a user install PyVWF, run a region or their own fleet, and read the
   output.
-- Agents (`.claude/agents/`): `method-critic`, `implementation-critic` and
-  `red-team` judge a proposal independently, evaluated in
-  `scripts/dev/agent_evals/`. `docs-critic` reviews a change to a published
-  page.
-- **Before committing a change to `README.md`, `docs/results.md`,
-  `docs/archive.md`, the scorecard or `CHANGELOG.md`, run `docs-critic` on the
-  diff** and fix what it reports.
+- Agents (`.claude/agents/`): `docs-critic` reviews a change to a published
+  page. For an independent review of a method change, run `/code-review` in a
+  fresh session.

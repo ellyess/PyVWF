@@ -22,18 +22,18 @@ says, with its own authors.
 
 | What | Path at the tag |
 |---|---|
-| Findings and preregistrations | `docs/findings/`. Main keeps only an active study's documents, `agent-critics-prereg.md` and its baseline extension, and a copy of `method-wake-unit-prereg.md` as the preregistration test's fixture, `tests/data/prereg/complete.md` |
+| Findings and preregistrations | `docs/findings/`. Main keeps only an active study's documents, and the review-agent evaluation's pre-registrations. The test of their form, `tests/test_prereg_format.py`, left main on 2026-12-19 and is at commit `479b705` |
 | The full scorecard, with every correction notice | `docs/findings/scorecard.md`. Main has the short form, {doc}`scorecard` |
 | Study drivers | `scripts/studies/<study>/`, mapped in `scripts/studies/README.md`: 21 of the 22 directories. The scorecard audits moved to `scripts/analysis/` |
 | Finished analysis scripts | `scripts/analysis/{eu_rerun_compare,ml_transfer_retest,ml_transfer_expanded,regression_compare,check_issue155}.py`, `scripts/dev/repo_stats.py` |
 | Study and superseded configurations | `configs/regions/study/`, `configs/regions/scorecard/superseded/`, `configs/regions/pinn_loco/`, `configs/regions/nl.toml` |
 | The builder of the superseded `era5/EU` archive, removed on 2026-10-28 | `src/pyvwf/datasets/combine_era5_files.py` and `tests/test_combine_era5_files.py`. `docs/guides/data-sources.md` gives its command |
-| Review-agent evaluation run | `scripts/dev/agent_evals/runs/2026-10-16/`: 30 critic prompts and reviews, 40 judge prompts and judgements, and the run record. The harness, its five cases and a results summary stay on main |
+| Review-agent evaluation run | `scripts/dev/agent_evals/runs/2026-10-16/`: 30 critic prompts and reviews, 40 judge prompts and judgements, and the run record. The harness, its cases and the three results summaries left main on 2026-12-19 and are at commit `88c2957` |
 | Turkey evaluation, not shipped | `docs/runbooks/tr.md`, `scripts/fetch/epias_tr.py`. `docs/guides/data-sources.md`, section 5, keeps what was found |
 | The gridded correction and the transfer model, removed from the package on 2026-10-28 | `src/pyvwf/extensions/` (`grid`, `ml`), `src/pyvwf/geospatial.py`, and `calculate_error`, `prepare_monthly_data` and `weighted_average_vectorized` in `src/pyvwf/metrics.py`, with their tests and the `grid` extra. The sections below say how to run them |
 | The TouchDesigner export, removed on 2026-10-29 and now kept locally | `scripts/analysis/export_voronoi_frames.py` and the `touchdesigner` extra in `pyproject.toml`. `docs/guides/visualisation.md` at the tag says how to run it |
 | The JOSS paper, not accepted, removed on 2026-10-29 | `paper/paper.md` and `paper/paper.bib`. {doc}`publications` gives its status |
-| Agent definitions now kept locally | `.claude/agents/prior-work-scout.md`, `.claude/agents/simplicity-critic.md`, `.claude/skills/idea-review/`. The three evaluated critics stay on main |
+| Agent definitions now kept locally | `.claude/agents/prior-work-scout.md`, `.claude/agents/simplicity-critic.md`, `.claude/skills/idea-review/`. The three evaluated proposal critics (`method-critic`, `implementation-critic`, `red-team`) were removed from main on 2026-12-19; their last commit is `88c2957` |
 | Their tests | `tests/`, as named in each finding's reproduction record |
 
 ## Reproducing a result from the tag
@@ -94,7 +94,8 @@ real-data layer carries one digest per version.
 
 ### Review-agent evaluation
 
-The harness and case definitions stay on main, so the evaluation reruns there
-(`scripts/dev/agent_evals/evals.py`). The 2026-10-16 run's reviews and
-judgements are at the tag; rescoring that run reads `run.json`, `responses/`
-and `judgements/` from the run folder there.
+The harness, its cases and the results summaries are at commit `88c2957`
+(`scripts/dev/agent_evals/evals.py`), the last commit on main that has them;
+the evaluation reruns from a checkout of that commit. The 2026-10-16 run's
+reviews and judgements are at the tag; rescoring that run reads `run.json`,
+`responses/` and `judgements/` from the run folder there.

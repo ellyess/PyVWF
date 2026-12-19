@@ -12,6 +12,14 @@ write tests and drivers, draft documents, run studies and critique proposals.
 `AGENTS.md` requires each diff to be shown to the maintainer before it is
 committed.
 
+**2026-12-19: the proposal critics are retired.** Their model-matched
+evaluation ([Evaluating the critics](#evaluating-the-critics)) found no
+measurable difference from a generic reviewer, and none had been launched since
+October. `method-critic`, `implementation-critic` and `red-team` left `main`
+after `88c2957`, where their definitions and the evaluation harness
+(`scripts/dev/agent_evals/`) remain. The rest of this page records
+how the project was developed while they were in use, and is not updated.
+
 Commits carry no AI co-author line, by the maintainer's choice, and every
 commit is made under the maintainer's name. The git history therefore does not
 separate a change an agent wrote from one written by hand, and this page states

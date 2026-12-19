@@ -97,7 +97,7 @@ them as known gaps.
 
 Run the `docs-critic` agent on the diff since the last release, restricted to
 `README.md`, `docs/results.md`, `docs/archive.md`, the scorecard and
-`CHANGELOG.md`. A release needs its verdict to be PASS. Report its findings
+`CHANGELOG.md`. It has no shell, so put that diff in its prompt. A release needs its verdict to be PASS. Report its findings
 unedited.
 
 ## 4. Report
