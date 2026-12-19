@@ -202,7 +202,8 @@ target-version = "py311"
 # E: pycodestyle errors, F: pyflakes. Kept intentionally lean so the legacy
 # research scripts pass while still catching dead code, unused imports, and
 # real bugs (e.g. a discarded-merge bug once fixed in the removed vwf/vwf.py).
-# C901, SIM, RET, PIE and ERA back the "Code size" rules in AGENTS.md. ARG and
+# C901, SIM, RET, PIE and ERA enforce code size (until 2026-12-19 AGENTS.md also
+# stated it as rules). ARG and
 # PLR0912/PLR0915 were tried on 2026-10-21 and dropped: ARG was nearly all
 # pytest fixtures and interface signatures, and PLR09xx flagged the same
 # functions as C901.

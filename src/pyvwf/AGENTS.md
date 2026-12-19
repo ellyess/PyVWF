@@ -24,8 +24,7 @@ The root `AGENTS.md` applies too. These rules cover the package code.
   it in, register it or export it from `pyvwf` unless the task says so.
 - **Its tests run only in CI's extras job.** Before committing, run
   `python scripts/dev/stamp.py pinn`; a hook refuses the commit otherwise.
-- **Gated results use the seeds their preregistration specifies.** A difference
-  smaller than the seed spread is not an effect.
+- **A difference smaller than the seed spread is not an effect.**
 
 ## Every change
 

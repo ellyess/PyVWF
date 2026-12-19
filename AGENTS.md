@@ -1,8 +1,11 @@
 # Instructions for coding agents
 
 These rules apply to any agent working in PyVWF, and to anyone using one.
-`src/pyvwf/AGENTS.md` adds the rules for package code. Why each rule exists,
-and what each guard misses, is in `docs/design/ai-native-development.md`.
+`src/pyvwf/AGENTS.md` adds the rules for package code.
+
+PyVWF is in maintenance: the method is settled and no study is open. Work is
+fixes, speed, data upkeep and documentation. A new scientific claim means
+opening a study first (`docs/guides/adding-a-study.md`).
 
 ## Commands
 
@@ -73,19 +76,6 @@ The rest are in `CONTRIBUTING.md`.
 - One home per fact: `docs/README.md` says where each lives. Link to it.
 - Use the terms in `docs/CONTEXT.md`.
 - CHANGELOG entries go under `[Unreleased]`, with no numbers.
-
-## Code size
-
-For the lines a change adds or edits:
-
-- **No function or class with one caller,** unless public, a registry entry, or
-  a split of a function `CONTRIBUTING.md` lists as too long.
-- **No constant repeating a default** set elsewhere; read it from there.
-- **No check the types or caller already guarantee;** no `try`/`except`
-  around code that cannot fail.
-- **Comments say why.** Public names keep a Google-style docstring.
-- **Edit the existing path;** no `_v2`, no flag keeping an old branch alive.
-- **Report an unrelated problem as a follow-up,** not in the same change.
 
 ## Skills and agents
 
