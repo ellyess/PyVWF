@@ -358,3 +358,29 @@ def test_a_cds_directory_records_the_cds_alone(tmp_path):
         "era5t_hours": 0,
         "files_without_expver": 5,
     }
+
+
+# --- the files read across worker processes give the same dataset ---
+
+
+def test_reading_across_worker_processes_is_bit_identical(tmp_path, monkeypatch):
+    import pyvwf.era5 as era5
+
+    started = []
+
+    class Pool(era5.ProcessPoolExecutor):
+        def __init__(self, *args, **kwargs):
+            started.append(args)
+            super().__init__(*args, **kwargs)
+
+    _hourly_archive(tmp_path / "era5", flat=YEAR_END_GAP)
+    serial = _prep(tmp_path / "era5", years=(2019, 2019))
+    monkeypatch.setattr(era5, "ProcessPoolExecutor", Pool)
+    monkeypatch.setenv(era5.ERA5_WORKERS_ENV, "2")
+    parallel = _prep(tmp_path / "era5", years=(2019, 2019))
+
+    assert started, "the read did not run in worker processes"
+    xr.testing.assert_identical(parallel, serial)
+    assert parallel.attrs == serial.attrs
+    for name in serial.variables:
+        assert parallel[name].values.tobytes() == serial[name].values.tobytes()

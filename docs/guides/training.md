@@ -62,6 +62,13 @@ checkout).
 Set `PYVWF_INPUT` on both commands when the run uses another input root; see
 [Choose the input root](#choose-the-input-root).
 
+Reading ERA5 can take tens of seconds. `PYVWF_ERA5_WORKERS=6` reads the files
+across six processes, with the same result. Reads of 40 s or more ran 2.4 to
+3.5 times faster. A 13 s read gained about a second, and a read of a few
+seconds can be up to two seconds slower. Each worker imports the calling
+script again. So when you run your own script with it set, put the script's
+code under `if __name__ == "__main__":`.
+
 Outputs land under `output/validation/<CODE>/`; see
 [`output-structure.md`](output-structure.md).
 

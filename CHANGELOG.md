@@ -85,6 +85,12 @@ their observations are rebuilt.
   fill and curve library, and says that the reported configuration is not
   the lowest-error variant of its run in most rows and that some scorecard
   configs were edited after their runs.
+- **`PYVWF_ERA5_WORKERS`** reads the ERA5 files across that many processes.
+  On every region read compared, the prepared data matched the previous read
+  to the bit, and long reads got faster; a short read can be slower, from
+  starting the workers. Unset, or set to a single worker, it reads the files
+  one by one in the run's own process. The workers start with `spawn`, so a
+  script run with it set needs an `if __name__ == "__main__":` guard.
 
 ### Changed
 
