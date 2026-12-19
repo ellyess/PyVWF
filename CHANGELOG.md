@@ -121,6 +121,11 @@ their observations are rebuilt.
 - **The manufacturer step of curve assignment scores each manufacturer name in
   the fleet once**, not once per turbine, so loading a turbine fleet is faster.
   Every turbine gets the same model key as before.
+- **The per-cluster offset fit interpolates each cluster's winds once**, not
+  once per period, and cuts each period from them, on the turbine-level path
+  and on country-level fits with one observation per cluster. The offsets are
+  the same to the bit. `find_offset` accepts each cluster's winds through an
+  optional `cluster_ws`.
 
 ### Removed
 

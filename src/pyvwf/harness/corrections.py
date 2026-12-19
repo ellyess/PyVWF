@@ -182,6 +182,10 @@ def _fit_offsets(
     identical, only faster; large sweeps (high cluster counts, monthly slices)
     are where it matters.
 
+    Each cluster's winds are interpolated once over the whole reanalysis and
+    handed to every row of the cluster (``find_offset``'s ``cluster_ws``),
+    rather than interpolated again for each period.
+
     A small row count runs sequentially, silently: it is faster that way. A
     missing ``dask.distributed`` (the ``parallel`` extra) or a cluster that
     fails to start also runs sequentially, with a ``RuntimeWarning``, so a
@@ -194,11 +198,19 @@ def _fit_offsets(
         A ``Series`` of offsets indexed like ``valid``.
     """
 
+    fitted = set(valid["cluster"])
+    cluster_ws = {
+        cl: wind.interpolate_wind(reanalysis, units)
+        for cl, units in clus_info.groupby("cluster", sort=False)
+        if cl in fitted
+    }
+
     def _sequential() -> pd.Series:
         return valid.apply(
             correction.find_offset,
             args=(clus_info, reanalysis, power_curves),
             seasons=seasons,
+            cluster_ws=cluster_ws,
             axis=1,
         )
 
@@ -219,11 +231,12 @@ def _fit_offsets(
         )
         return _sequential()
 
-    def _fit_partition(df, clus_arg, reanalysis_arg, power_curves_arg):
+    def _fit_partition(df, clus_arg, reanalysis_arg, power_curves_arg, cluster_ws_arg):
         return df.apply(
             correction.find_offset,
             args=(clus_arg, reanalysis_arg, power_curves_arg),
             seasons=seasons,
+            cluster_ws=cluster_ws_arg,
             axis=1,
         )
 
@@ -247,11 +260,14 @@ def _fit_offsets(
         clus_arg = client.scatter(clus_info, broadcast=True)
         reanalysis_arg = client.scatter(reanalysis, broadcast=True)
         power_curves_arg = client.scatter(power_curves, broadcast=True)
+        # In a list, so the dict travels as one object, not one future per key.
+        cluster_ws_arg = client.scatter([cluster_ws], broadcast=True)[0]
         ddf["offset"] = ddf.map_partitions(
             _fit_partition,
             clus_arg,
             reanalysis_arg,
             power_curves_arg,
+            cluster_ws_arg,
             meta=("offset", "float"),
         )
         # compute preserves the row index, so the caller's index-aligned
