@@ -22,7 +22,7 @@ says, with its own authors.
 
 | What | Path at the tag |
 |---|---|
-| Findings and preregistrations | `docs/findings/`. Main keeps only an active study's documents, `agent-critics-prereg.md` and its baseline extension, and a copy of `method-wake-unit-prereg.md` as the preregistration test's fixture, `tests/data/prereg/complete.md` |
+| Findings and preregistrations | `docs/findings/`. Main keeps only an active study's documents, and the review-agent evaluation's pre-registrations. The test of their form, `tests/test_prereg_format.py`, left main on 2026-12-19 and is at commit `479b705` |
 | The full scorecard, with every correction notice | `docs/findings/scorecard.md`. Main has the short form, {doc}`scorecard` |
 | Study drivers | `scripts/studies/<study>/`, mapped in `scripts/studies/README.md`: 21 of the 22 directories. The scorecard audits moved to `scripts/analysis/` |
 | Finished analysis scripts | `scripts/analysis/{eu_rerun_compare,ml_transfer_retest,ml_transfer_expanded,regression_compare,check_issue155}.py`, `scripts/dev/repo_stats.py` |
