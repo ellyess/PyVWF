@@ -97,6 +97,3 @@ For the lines a change adds or edits:
 - Agents (`.claude/agents/`): `docs-critic` reviews a change to a published
   page. For an independent review of a method change, run `/code-review` in a
   fresh session.
-- **Before committing a change to `README.md`, `docs/results.md`,
-  `docs/archive.md`, the scorecard or `CHANGELOG.md`, run `docs-critic` on the
-  diff** and fix what it reports.
