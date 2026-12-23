@@ -427,7 +427,7 @@ pyogrio==0.13.0
     # via
     #   -c constraints/py312.txt
     #   geopandas
-pyparsing==3.3.3
+pyparsing==3.3.4
     # via
     #   -c constraints/py312.txt
     #   matplotlib
