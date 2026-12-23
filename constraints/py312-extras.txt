@@ -196,7 +196,7 @@ import-linter==2.15
     # via
     #   -c constraints/py312.txt
     #   pyvwf (pyproject.toml)
-iniconfig==2.3.0
+iniconfig==2.3.1
     # via
     #   -c constraints/py312.txt
     #   pytest
